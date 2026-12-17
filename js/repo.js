@@ -19,10 +19,10 @@
 import { CASA, barbeiroPorId } from './casa.config.js';
 import { gerarDemo } from './seed.js';
 import {
-  STATUS, ativo, avisoEncaixe, diaDe, diasDaJanela, horaDe, horariosLivres as calcularLivres, motivoIndisponivel,
+  STATUS, ativo, avisoEncaixe, diaAberto, diaDe, diasDaJanela, horaDe, horariosLivres as calcularLivres, motivoIndisponivel,
   normalizarServicos, resumoPedido, rotuloDe, slugsDe, valorDe,
 } from './regras.js';
-import { contarCaracteres, diaDeData, diasEntre, dobrar, horaParaMin, isoDe, limparObservacoes, limparTexto, minParaHora, normalizarTelefone, novoId, diaDaSemana, somarDias } from './util.js';
+import { contarCaracteres, diaDeData, diasEntre, dobrar, horaParaMin, isoDe, limparObservacoes, limparTexto, minParaHora, normalizarTelefone, novoId, somarDias } from './util.js';
 
 const VERSAO = 1;
 
@@ -41,11 +41,12 @@ function abrirArmazenamento(storage) {
   }
 }
 
-// Relógio da demo: hoje = data do aparelho (domingo, fechado, pula para segunda); agora = hora simulada.
+// Relógio da demo: hoje = data do aparelho (domingo ou feriado fechado pula para o próximo dia aberto);
+// agora = hora simulada.
 export function relogioDemo(agoraReal = new Date(), casa = CASA) {
   let hoje = diaDeData(agoraReal);
-  const fechadoHoje = !casa.horario.diasAbertos.includes(diaDaSemana(hoje));
-  while (!casa.horario.diasAbertos.includes(diaDaSemana(hoje))) hoje = somarDias(hoje, 1);
+  const fechadoHoje = !diaAberto(hoje, casa);
+  for (let i = 0; i < 14 && !diaAberto(hoje, casa); i++) hoje = somarDias(hoje, 1);
   const minutos = horaParaMin(casa.demo.horaSimulada);
   return { dia: hoje, minutos, hora: minParaHora(minutos), simulado: true, fechadoHoje };
 }

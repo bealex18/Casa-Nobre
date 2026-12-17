@@ -4,7 +4,7 @@
 // (ver SUPABASE-PLANO.md).
 
 import { CASA, servicoPorSlug } from './casa.config.js';
-import { diaDaSemana, diaDoIso, horaDoIso, horaParaMin, somarDias } from './util.js';
+import { diaDaSemana, diaDoIso, horaDoIso, horaParaMin, minParaHora, somarDias } from './util.js';
 
 // Status permitidos (iguais aos do banco).
 export const STATUS = Object.freeze(['agendado', 'atendido', 'faltou', 'cancelado', 'novo_site']);
@@ -56,13 +56,21 @@ export function intervaloDe(a) {
 export const sobrepoe = (a0, a1, b0, b1) => a0 < b1 && b0 < a1;
 
 // ---------- Expediente ----------
-export const diaAberto = (dia, casa = CASA) => casa.horario.diasAbertos.includes(diaDaSemana(dia));
+// Horário do dia em minutos { abre, fecha }, ou null se a casa não abre
+// (dia da semana sem expediente ou data em horario.diasFechados).
+export function expedienteDo(dia, casa = CASA) {
+  if ((casa.horario.diasFechados || []).includes(dia)) return null;
+  const h = casa.horario.semana[diaDaSemana(dia)];
+  return h ? { abre: horaParaMin(h.abre), fecha: horaParaMin(h.fecha) } : null;
+}
+export const diaAberto = (dia, casa = CASA) => expedienteDo(dia, casa) !== null;
 
-// Horários da grade (09:00, 09:30, ... até o último que ainda começa antes de fechar).
-export function gradeHorarios(casa = CASA) {
+// Horários da grade do dia (09:00, 09:30, ... até o último que ainda começa antes de fechar).
+export function gradeHorarios(dia, casa = CASA) {
+  const ex = expedienteDo(dia, casa);
   const out = [];
-  const fim = horaParaMin(casa.horario.fecha);
-  for (let m = horaParaMin(casa.horario.abre); m < fim; m += casa.intervaloGradeMin) out.push(m);
+  if (!ex) return out;
+  for (let m = ex.abre; m < ex.fecha; m += casa.intervaloGradeMin) out.push(m);
   return out;
 }
 
@@ -79,10 +87,11 @@ export function conflitos({ barbeiroId, dia, ini, fim, agendamentos, ignorarId =
 // Por que um horário não serve (ou null se serve). Ordem das checagens = a do banco.
 export function motivoIndisponivel({ barbeiro, dia, hora, duracaoMin, agendamentos, agora = null, ignorarId = null, casa = CASA }) {
   if (!barbeiro) return 'barbeiro';
-  if (!diaAberto(dia, casa)) return 'fechado';
+  const ex = expedienteDo(dia, casa);
+  if (!ex) return 'fechado';
   const ini = horaParaMin(hora);
   const fim = ini + duracaoMin;
-  if (!Number.isFinite(ini) || ini < horaParaMin(casa.horario.abre) || fim > horaParaMin(casa.horario.fecha)) return 'fora-do-expediente';
+  if (!Number.isFinite(ini) || ini < ex.abre || fim > ex.fecha) return 'fora-do-expediente';
   if (agora && (dia < agora.dia || (dia === agora.dia && ini < agora.minutos))) return 'passou';
   if (pausaNoIntervalo(barbeiro, ini, fim)) return 'pausa';
   if (conflitos({ barbeiroId: barbeiro.id, dia, ini, fim, agendamentos, ignorarId }).length) return 'ocupado';
@@ -91,7 +100,7 @@ export function motivoIndisponivel({ barbeiro, dia, hora, duracaoMin, agendament
 
 // Horários livres de UM barbeiro no dia para a duração total do pedido.
 export function livresDoBarbeiro({ barbeiro, dia, duracaoMin, agendamentos, agora, casa = CASA }) {
-  return gradeHorarios(casa)
+  return gradeHorarios(dia, casa)
     .map((m) => horaDoMin(m))
     .filter((hora) => !motivoIndisponivel({ barbeiro, dia, hora, duracaoMin, agendamentos, agora, casa }));
 }
@@ -133,7 +142,10 @@ export function avisoEncaixe({ barbeiro, dia, hora, duracaoMin, agendamentos, ig
     const nomes = c.map((a) => `${a.clienteNome} (${horaDe(a)})`).join(', ');
     avisos.push(`Passa do horário de outro cliente: ${nomes}. Dá para salvar mesmo assim.`);
   }
-  if (fim > horaParaMin(casa.horario.fecha)) avisos.push(`Termina depois das ${casa.horario.fecha}, quando a casa fecha.`);
+  const ex = expedienteDo(dia, casa);
+  if (!ex) avisos.push('A casa não abre nesse dia.');
+  else if (ini < ex.abre) avisos.push(`Começa antes das ${minParaHora(ex.abre)}, quando a casa abre.`);
+  else if (fim > ex.fecha) avisos.push(`Termina depois das ${minParaHora(ex.fecha)}, quando a casa fecha.`);
   const p = pausaNoIntervalo(barbeiro, ini, fim);
   if (p) avisos.push(`Cai na ${p.rotulo.toLowerCase()} de ${barbeiro.nome} (${p.inicio} às ${p.fim}).`);
   return { conflitos: c, avisos };

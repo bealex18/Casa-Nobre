@@ -83,11 +83,27 @@ function renderGaleria() {
   setupCarousel($('#gallery-carousel'));
 }
 
+// Faixa larga entre Serviços e Equipe.
+function renderFaixa() {
+  const F = CASA.faixa;
+  const alvo = $('#faixa');
+  if (!F || !alvo) return;
+  fill(alvo, h('img', { class: 'casa-faixa__img', src: foto(F.src), width: String(F.width), height: String(F.height), loading: 'lazy', decoding: 'async', alt: F.alt }));
+  alvo.hidden = false;
+}
+
 function renderRodapeEMapa() {
+  const tel = $('#footer-tel');
+  tel.href = `tel:+${CASA.telefone}`;
+  fill(tel, h('span', { class: 'casa-contato__k', text: 'Telefone' }), h('span', { class: 'casa-contato__v', text: CASA.telefoneExibicao }));
   const wa = $('#footer-wa');
   wa.href = linkWhatsapp(CASA.whatsapp, `Olá, ${CASA.nome}! Quero marcar um horário.`);
-  fill(wa, icon('whatsapp', 20), CASA.whatsapp ? CASA.whatsappExibicao : `${CASA.whatsappExibicao} (fictício)`);
-  const L = linksMapa({ endereco: CASA.endereco, lat: CASA.lat, lng: CASA.lng });
+  wa.setAttribute('aria-label', `WhatsApp da casa: ${CASA.whatsappExibicao}`);
+  fill(wa, icon('whatsapp', 20), `WhatsApp ${CASA.whatsappExibicao}`);
+  const ig = $('#footer-ig');
+  ig.href = CASA.instagram.url;
+  fill(ig, h('span', { class: 'casa-contato__k', text: 'Instagram' }), h('span', { class: 'casa-contato__v', text: CASA.instagram.usuario }));
+  const L = linksMapa({ endereco: CASA.enderecoRota, lat: CASA.lat, lng: CASA.lng, google: CASA.perfilGoogle });
   const frame = $('#map-frame');
   frame.src = L.embed;
   frame.title = `Mapa: ${CASA.endereco}`;
@@ -97,10 +113,10 @@ function renderRodapeEMapa() {
 
 async function copiarEndereco() {
   try {
-    await navigator.clipboard.writeText(CASA.endereco);
+    await navigator.clipboard.writeText(CASA.enderecoRota);
     toast('Endereço copiado, cole no destino');
   } catch {
-    toast(`Copie o endereço: ${CASA.endereco}`, 'error', 6000);
+    toast(`Copie o endereço: ${CASA.enderecoRota}`, 'error', 6000);
   }
 }
 
@@ -270,7 +286,6 @@ function etapaBarbeiro() {
       opcao('qualquer', [h('span', { class: 'casa-pick__any', 'aria-hidden': 'true', text: '?' }), h('span', { class: 'choice__name', text: 'Sem preferência' }), h('span', { class: 'choice__meta', text: 'o primeiro livre' })]),
       CASA.equipe.map((b) => opcao(b.id, [h('img', { class: 'casa-pick__img', src: foto(b.avatar), width: '72', height: '72', alt: '' }), h('span', { class: 'choice__name', text: b.nome }), h('span', { class: 'choice__meta', text: b.tag })])),
     ),
-    h('p', { class: 'note' }, h('span', { class: 'tag tag--sim', text: 'Fotos ilustrativas' })),
   );
   fill(foot, voltar(1), continuar('Continuar', !st.barbeiroId));
 }
@@ -402,7 +417,7 @@ function etapaDados() {
       'div',
       { class: 'field' },
       h('label', { for: 'bk-phone' }, 'WhatsApp ', h('span', { class: 'req', 'aria-hidden': 'true', text: '*' })),
-      h('input', { class: 'input', id: 'bk-phone', type: 'tel', inputmode: 'tel', autocomplete: 'tel', required: true, placeholder: '(21) 99999-0000', value: st.telefone, 'aria-invalid': st.erros.telefone ? 'true' : null, 'aria-describedby': `${st.erros.telefone ? 'err-telefone ' : ''}bk-phone-help`, oninput: (e) => (st.telefone = e.target.value) }),
+      h('input', { class: 'input', id: 'bk-phone', type: 'tel', inputmode: 'tel', autocomplete: 'tel', required: true, placeholder: '(19) 99999-0000', value: st.telefone, 'aria-invalid': st.erros.telefone ? 'true' : null, 'aria-describedby': `${st.erros.telefone ? 'err-telefone ' : ''}bk-phone-help`, oninput: (e) => (st.telefone = e.target.value) }),
       erro('telefone'),
       h('small', { id: 'bk-phone-help', text: 'Com DDD. Na demo, os dados ficam só neste aparelho e nenhuma mensagem é enviada.' }),
     ),
@@ -423,7 +438,7 @@ function etapaDados() {
 async function confirmar() {
   const erros = {};
   if (String(st.nome).trim().length < 2) erros.nome = 'Informe seu nome.';
-  if (!normalizarTelefone(st.telefone)) erros.telefone = 'Informe um WhatsApp válido com DDD, por exemplo (21) 99999-0000.';
+  if (!normalizarTelefone(st.telefone)) erros.telefone = 'Informe um WhatsApp válido com DDD, por exemplo (19) 99999-0000.';
   st.erros = erros;
   if (Object.keys(erros).length) {
     etapaDados();
@@ -455,7 +470,10 @@ function etapaFeito() {
   const hora = a.inicio.slice(11, 16);
   const r = resumoPedido(st.servicos);
   const texto = `Olá! Acabei de marcar pelo site da ${CASA.nome}: ${r.rotulo} com ${b.nome}, ${SEMANA[dataDeDia(dia).getDay()].toLowerCase()} ${dataCurta(dia)} às ${hora}. Nome: ${a.clienteNome}. WhatsApp: ${formatarTelefone(a.telefone)}.${a.observacoes ? `\nObservações: ${limparObservacoes(a.observacoes)}` : ''}`;
-  const numero = b.whatsapp || CASA.whatsapp;
+  // Na demo, o aviso abre o WhatsApp SEM destinatário: assim nenhuma mensagem de teste
+  // chega por engano ao número real da casa durante a apresentação.
+  // Na versão real: const numero = b.whatsapp || CASA.whatsapp;
+  const numero = '';
   fill(
     body,
     h(
@@ -482,6 +500,7 @@ function etapaFeito() {
 for (const b of document.querySelectorAll('[data-book]')) b.addEventListener('click', () => abrirAgendamento({}));
 seguro('#service-list', renderServicos);
 seguro('#team-list', renderEquipe);
+seguro('#faixa', renderFaixa);
 seguro('#gallery', renderGaleria);
 seguro('#route-list', renderRodapeEMapa);
 seguro('#hero-slots', renderProximos);

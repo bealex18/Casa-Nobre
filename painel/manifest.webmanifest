@@ -1,6 +1,6 @@
 {
-  "name": "Painel da barbearia",
-  "short_name": "Painel",
+  "name": "Painel · The Brothers Barbershop",
+  "short_name": "The Brothers",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,12 +8,12 @@
   "theme_color": "#111111",
   "icons": [
     {
-      "src": "../assets/img/marca/logo-cn-180.png",
+      "src": "../assets/img/marca/logo-180.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "../assets/img/marca/logo-cn-512.png",
+      "src": "../assets/img/marca/logo-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

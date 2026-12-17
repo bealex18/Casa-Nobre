@@ -101,13 +101,20 @@ export function aplicarIdentidade(base = siteBase()) {
     nome: CASA.nome,
     nomeCurto: CASA.nomeCurto,
     endereco: CASA.endereco,
-    enderecoNota: CASA.enderecoNota,
     horario: CASA.horario.texto,
     fechado: CASA.horario.textoFechado,
+    feriados: CASA.horario.textoFeriados,
     bairro: `${CASA.bairro} · ${CASA.cidade}`,
     whatsapp: CASA.whatsappExibicao,
+    telefone: CASA.telefoneExibicao,
+    instagram: CASA.instagram.usuario,
   };
   for (const el of document.querySelectorAll('[data-casa]')) el.textContent = valores[el.dataset.casa] ?? el.textContent;
+  // Telefone e Instagram como links ([data-casa-link="telefone"|"instagram"]).
+  const links = { telefone: `tel:+${CASA.telefone}`, instagram: CASA.instagram.url };
+  for (const el of document.querySelectorAll('[data-casa-link]')) if (links[el.dataset.casaLink]) el.href = links[el.dataset.casaLink];
+  // Horário por dia, em lista (<dl data-horario>).
+  for (const el of document.querySelectorAll('[data-horario]')) el.replaceChildren(...CASA.horario.linhas.flatMap(([dias, horas]) => [h('dt', { text: dias }), h('dd', { text: horas })]));
   for (const el of document.querySelectorAll('[data-logo]')) el.replaceChildren(logo(Number(el.dataset.logo) || 48, base));
   document.title = document.title.replace('{casa}', CASA.nome);
   // Ícones da aba e da tela inicial do celular, a partir da config.

@@ -128,13 +128,14 @@ export function novoId() {
 }
 
 // ---------- Mapa e rotas (tudo com encodeURIComponent) ----------
-export function linksMapa({ endereco, lat, lng }) {
+// google: link do perfil da casa no Google (opcional); sem ele, busca pelo endereço.
+export function linksMapa({ endereco, lat, lng, google = '' }) {
   const A = encodeURIComponent(endereco);
   const LAT = encodeURIComponent(lat);
   const LNG = encodeURIComponent(lng);
   return {
-    embed: `https://www.google.com/maps?q=${LAT},${LNG}&z=16&output=embed`,
-    google: `https://www.google.com/maps/search/?api=1&query=${A}`,
+    embed: `https://www.google.com/maps?q=${LAT},${LNG}&z=17&output=embed`,
+    google: google || `https://www.google.com/maps/search/?api=1&query=${A}`,
     waze: `https://waze.com/ul?ll=${LAT},${LNG}&navigate=yes`,
     apple: `https://maps.apple.com/?daddr=${LAT},${LNG}`,
     uber: `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${LAT}&dropoff[longitude]=${LNG}&dropoff[formatted_address]=${A}`,

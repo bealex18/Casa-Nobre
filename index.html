@@ -56,7 +56,7 @@
         <div class="wrap hero__grid">
           <div class="hero__text">
             <h1 id="hero-title" class="hero__title display"><span class="hero__line"><span>Aqui você é</span></span> <span class="hero__line"><span>sempre o</span></span> <span class="hero__line"><span><span class="hero__accent">primeiro</span> da</span></span> <span class="hero__line"><span>cadeira.</span></span></h1>
-            <p class="hero__lead">Escolhe o barbeiro, marca pelo celular e senta na hora. Sem fila na porta.</p>
+            <p class="hero__lead">No Centro de Campinas desde 2000. Escolhe o barbeiro, marca pelo celular e senta na hora. Sem fila na porta.</p>
 
             <button class="btn btn--primary btn--big hero__cta" type="button" data-book>Agendar meu horário</button>
 
@@ -91,12 +91,14 @@
         </div>
       </section>
 
+      <!-- Faixa larga: equipe em ação (js/casa.config.js, faixa) -->
+      <figure class="casa-faixa" id="faixa" hidden></figure>
+
       <!-- Equipe: dados em js/casa.config.js (equipe) -->
       <section class="section section--alt team" id="equipe" aria-labelledby="team-title">
         <div class="wrap">
           <div class="section__head">
             <h2 id="team-title" class="section__title display">Nossa equipe</h2>
-            <span class="tag tag--sim">Fotos ilustrativas</span>
           </div>
           <ul class="team__grid" id="team-list"></ul>
         </div>
@@ -106,7 +108,6 @@
         <div class="wrap">
           <div class="section__head">
             <h2 id="gallery-title" class="section__title display">Galeria</h2>
-            <span class="tag tag--sim">Fotos ilustrativas</span>
           </div>
           <div class="carousel" data-carousel id="gallery-carousel">
             <button class="carousel__arrow carousel__arrow--prev" type="button" data-carousel-prev aria-label="Fotos anteriores" disabled>
@@ -125,23 +126,11 @@
           <header class="rv__head">
             <h2 id="rv-title" class="rv__title display"><span class="rv__title-a">O que dizem sobre a</span> <span class="rv__title-b" data-casa="nome"></span></h2>
             <span class="rv__line" aria-hidden="true"></span>
-            <span class="tag tag--sim" data-rv-exemplo>Avaliações de exemplo</span>
           </header>
-          <div class="rv__grid">
-            <div class="rv__summary" data-rv-summary></div>
-            <div class="carousel rv__carousel" data-carousel>
-              <button class="carousel__arrow carousel__arrow--prev" type="button" data-carousel-prev aria-label="Avaliações anteriores" disabled>
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              </button>
-              <ul class="carousel__track" data-carousel-track role="region" aria-label="Avaliações" tabindex="0"></ul>
-              <button class="carousel__arrow carousel__arrow--next" type="button" data-carousel-next aria-label="Próximas avaliações">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              </button>
-            </div>
-          </div>
-          <div class="rv__rate">
-            <a class="rv__rate-btn" href="#avaliacoes" data-rv-rate>Avalie a gente no Google</a>
-            <p class="rv__rate-msg" data-rv-msg role="status" aria-live="polite" hidden></p>
+          <div class="rv__summary" data-rv-summary></div>
+          <div class="rv__actions">
+            <a class="btn btn--primary rv__btn" href="#avaliacoes" data-rv-ver>Ver avaliações no Google</a>
+            <a class="btn rv__btn rv__btn--ghost" href="#avaliacoes" data-rv-rate>Avalie a gente no Google</a>
           </div>
         </div>
       </section>
@@ -154,7 +143,6 @@
           <div class="route__grid">
             <div class="route__info">
               <p class="route__address" data-casa="endereco"></p>
-              <p class="route__note"><span class="tag tag--sim" data-casa="enderecoNota"></span></p>
               <ul class="route__list" id="route-list" aria-label="Abrir a rota em outro aplicativo"></ul>
               <p class="route__help">No botão da 99, o endereço é copiado: cole no destino.</p>
             </div>
@@ -181,21 +169,23 @@
             <p class="footer__name display" data-casa="nome"></p>
           </div>
           <p data-casa="endereco"></p>
-          <p class="footer__note">Endereço fictício da demonstração</p>
         </div>
         <div>
           <p class="footer__label">Horário</p>
-          <p data-casa="horario"></p>
-          <p class="footer__note"><span data-casa="fechado"></span>. Cada barbeiro tem a sua pausa.</p>
+          <dl class="casa-horas" data-horario></dl>
+          <p class="footer__note" data-casa="feriados"></p>
         </div>
         <div>
-          <p class="footer__label">WhatsApp da casa</p>
-          <a class="btn footer__wa" id="footer-wa" href="https://wa.me/" target="_blank" rel="noopener noreferrer"></a>
-          <p class="footer__note">Na demo, abre o WhatsApp sem destinatário: a casa é fictícia.</p>
+          <p class="footer__label">Contato</p>
+          <ul class="casa-contato">
+            <li><a class="casa-contato__link" id="footer-tel" href="#contato"></a></li>
+            <li><a class="btn footer__wa" id="footer-wa" href="https://wa.me/" target="_blank" rel="noopener noreferrer"></a></li>
+            <li><a class="casa-contato__link" id="footer-ig" href="#contato" target="_blank" rel="noopener noreferrer"></a></li>
+          </ul>
         </div>
       </div>
       <div class="wrap footer__demo">
-        <p>Demonstração comercial. Barbearia, clientes e avaliações são fictícios; as fotos da equipe são ilustrativas. Os dados ficam salvos só neste aparelho. Para recomeçar, use "Reiniciar demo" na barra do topo.</p>
+        <p>Demonstração comercial do site de agendamento. A agenda, os clientes e os preços são de exemplo, e os dados ficam salvos só neste aparelho. Para recomeçar, use "Reiniciar demo" na barra do topo.</p>
       </div>
       <div data-gba-footer></div>
     </footer>

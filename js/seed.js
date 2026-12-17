@@ -4,8 +4,8 @@
 // 8 clientes sumidos (última visita há mais de 30 dias) com o último barbeiro.
 
 import { CASA } from './casa.config.js';
-import { diaAberto, horaDe, intervaloDe, resumoPedido, sobrepoe, diaDe } from './regras.js';
-import { horaParaMin, isoDe, minParaHora, novoId, somarDias } from './util.js';
+import { diaAberto, expedienteDo, gradeHorarios, horaDe, intervaloDe, resumoPedido, sobrepoe, diaDe } from './regras.js';
+import { horaParaMin, isoDe, minParaHora, novoId, pad2, somarDias } from './util.js';
 
 // Gerador previsível (o mesmo "hoje" gera o mesmo cenário).
 function sorteador(semente) {
@@ -40,9 +40,11 @@ const SUMIDOS = [
   ['Sérgio Prates', 3, 34, 'barba+sobrancelha'],
 ];
 
-const telefoneFicticio = (i) => `2199${String(800000 + i * 137).slice(-6)}0`.slice(0, 11);
+// Telefones de exemplo na faixa (19) 90000-00XX. No painel, o WhatsApp desses clientes abre sem destinatário.
+const telefoneFicticio = (i) => `199000000${pad2(i % 100)}`;
 
 // Hoje, por barbeiro (índice na equipe): [hora, serviços, status]. Agora simulado: 14:00.
+// Num sábado (fecha às 17h), o que não cabe no expediente fica de fora.
 const HOJE = [
   [0, '09:00', 'corte', 'atendido'],
   [0, '10:00', 'corte+barba', 'atendido'],
@@ -60,7 +62,7 @@ const HOJE = [
   [3, '10:00', 'corte+sobrancelha', 'atendido'],
   [3, '12:00', 'barba', 'faltou'],
   [3, '14:00', 'corte', 'agendado'],
-  [3, '20:00', 'barba', 'novo_site'],
+  [3, '18:30', 'barba', 'novo_site'],
 ];
 
 const PEDIDOS = ['corte', 'corte', 'corte', 'corte+barba', 'corte+barba', 'barba', 'corte+sobrancelha', 'barba+sobrancelha', 'corte+barba+sobrancelha'];
@@ -97,12 +99,14 @@ export function gerarDemo({ hoje, agoraMin = horaParaMin(CASA.demo.horaSimulada)
     agendamentos.push(a);
     return a;
   };
-  // Cabe sem sobrepor nem cair na pausa / depois do fechamento?
+  // Cabe no expediente do dia, sem sobrepor nem cair na pausa?
   const cabe = (barbeiro, dia, hora, pedido) => {
+    const ex = expedienteDo(dia, casa);
+    if (!ex) return false;
     const dur = resumoPedido(pedido.split('+'), casa).duracaoMin;
     const ini = horaParaMin(hora);
     const fim = ini + dur;
-    if (fim > horaParaMin(casa.horario.fecha)) return false;
+    if (ini < ex.abre || fim > ex.fecha) return false;
     if ((barbeiro.pausas || []).some((p) => sobrepoe(ini, fim, horaParaMin(p.inicio), horaParaMin(p.fim)))) return false;
     return !agendamentos.some((a) => a.barbeiroId === barbeiro.id && diaDe(a) === dia && a.status !== 'cancelado' && a.status !== 'faltou' && sobrepoe(ini, fim, ...intervaloDe(a)));
   };
@@ -110,17 +114,20 @@ export function gerarDemo({ hoje, agoraMin = horaParaMin(CASA.demo.horaSimulada)
   // Hoje (clientes diferentes entre si).
   const usados = [...clientes].sort(() => rnd() - 0.5);
   HOJE.forEach(([bi, hora, pedido, status], i) => {
+    if (!cabe(casa.equipe[bi], hoje, hora, pedido)) return;
     const a = novo({ barbeiro: casa.equipe[bi], cliente: usados[i % usados.length], dia: hoje, hora, pedido, status, origem: status === 'novo_site' || rnd() < 0.6 ? 'site' : 'painel' });
     if (status === 'novo_site') a.criadoEm = `${hoje}T${minParaHora(agoraMin - 40 - i)}:00${casa.offsetIso}`;
   });
-  agendamentos.find((a) => a.status === 'novo_site').observacoes = 'Quero manter o comprimento em cima, só acertar as laterais.';
+  agendamentos.find((a) => a.status === 'novo_site' && diaDe(a) === hoje).observacoes = 'Quero manter o comprimento em cima, só acertar as laterais.';
+
+  // Grade de horários do dia (segunda a sexta 9h às 19h30, sábado 7h30 às 17h).
+  const gradeDo = (dia) => gradeHorarios(dia, casa).map(minParaHora);
 
   // Histórico: 30 dias para trás, só dias abertos.
-  const grade = [];
-  for (let m = horaParaMin(casa.horario.abre); m < horaParaMin(casa.horario.fecha); m += casa.intervaloGradeMin) grade.push(minParaHora(m));
   for (let d = 1; d <= 30; d++) {
     const dia = somarDias(hoje, -d);
     if (!diaAberto(dia, casa)) continue;
+    const grade = gradeDo(dia);
     for (const barbeiro of casa.equipe) {
       const n = 3 + Math.floor(rnd() * 5);
       for (let k = 0; k < n * 3 && agendamentos.filter((a) => a.barbeiroId === barbeiro.id && diaDe(a) === dia).length < n; k++) {
@@ -137,6 +144,7 @@ export function gerarDemo({ hoje, agoraMin = horaParaMin(CASA.demo.horaSimulada)
   for (let d = 1; d <= 7; d++) {
     const dia = somarDias(hoje, d);
     if (!diaAberto(dia, casa)) continue;
+    const grade = gradeDo(dia);
     for (const barbeiro of casa.equipe) {
       const n = Math.max(1, 5 - d + Math.floor(rnd() * 3));
       for (let k = 0; k < n * 3 && agendamentos.filter((a) => a.barbeiroId === barbeiro.id && diaDe(a) === dia).length < n; k++) {
@@ -154,9 +162,9 @@ export function gerarDemo({ hoje, agoraMin = horaParaMin(CASA.demo.horaSimulada)
     const barbeiro = casa.equipe[bi];
     let dia = somarDias(hoje, -diasAtras);
     while (!diaAberto(dia, casa)) dia = somarDias(dia, -1);
-    let hora = grade[2 + ((i * 3) % (grade.length - 6))];
-    while (!cabe(barbeiro, dia, hora, pedido)) hora = minParaHora(horaParaMin(hora) + 30);
-    novo({ barbeiro, cliente: sumidos[i], dia, hora, pedido, status: 'atendido' });
+    const grade = gradeDo(dia);
+    const hora = [...grade.slice(2 + ((i * 3) % (grade.length - 6))), ...grade].find((x) => cabe(barbeiro, dia, x, pedido));
+    if (hora) novo({ barbeiro, cliente: sumidos[i], dia, hora, pedido, status: 'atendido' });
     // uma visita mais antiga, com o mesmo barbeiro
     const antes = somarDias(dia, -21);
     if (diaAberto(antes, casa) && cabe(barbeiro, antes, '10:00', 'corte')) novo({ barbeiro, cliente: sumidos[i], dia: antes, hora: '10:00', pedido: 'corte', status: 'atendido' });

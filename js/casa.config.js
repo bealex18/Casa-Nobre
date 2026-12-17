@@ -8,54 +8,79 @@
 
 export const CASA = Object.freeze({
   // ---------- Identidade ----------
-  nome: 'Casa Nobre Barbearia',
-  nomeCurto: 'Casa Nobre',
-  bairro: 'Barra da Tijuca',
-  cidade: 'Rio de Janeiro',
+  nome: 'The Brothers Barbershop',
+  nomeCurto: 'The Brothers',
+  desde: 2000, // "Since 2000", conforme a logo
+  bairro: 'Centro',
+  cidade: 'Campinas',
 
-  // Logo: arquivo da logo (quadrado, fundo escuro) e os ícones da aba e do celular.
+  // Logo: arquivo da logo e os ícones da aba e do celular.
+  // A logo recebida tem só 150x150 px (os ícones de 180 e 512 são ampliações dela).
+  // PENDENTE: pedir à casa a logo em alta resolução (PNG ou SVG) e refazer os ícones.
   // Com `arquivo` vazio, o site desenha o monograma provisório (iniciais num círculo escuro).
   logo: {
-    arquivo: 'assets/img/marca/logo-cn.webp',
-    icone32: 'assets/img/marca/logo-cn-32.png',
-    icone180: 'assets/img/marca/logo-cn-180.png',
-    icone512: 'assets/img/marca/logo-cn-512.png',
-    monograma: 'CN',
-    alt: 'Logo da Casa Nobre Barbearia',
+    arquivo: 'assets/img/marca/logo.png',
+    icone32: 'assets/img/marca/logo-32.png',
+    icone180: 'assets/img/marca/logo-180.png',
+    icone512: 'assets/img/marca/logo-512.png',
+    monograma: 'TB',
+    alt: 'Logo da The Brothers Barbershop',
   },
 
-
-  // Cor de marca (botões principais). Texto escuro em cima (contraste 11:1).
+  // Cor de marca (botões principais): o dourado da logo, com texto escuro em cima (contraste 8,2:1).
   // NÃO use amarelo: #FFD400 é a cor fixa de "novo pelo site" no painel.
-  corMarca: '#D8CBB4',
+  corMarca: '#CEA468',
   corMarcaTexto: '#111111',
 
-  // Endereço FICTÍCIO (demo). lat/lng aproximados da Barra da Tijuca, usados no mapa e nos botões de rota.
-  endereco: 'Av. das Américas, 0000 · Barra da Tijuca, Rio de Janeiro',
-  enderecoNota: 'Endereço fictício',
-  lat: -23.0003,
-  lng: -43.3653,
+  // Endereço real. lat/lng do perfil no Google, usados no mapa e nos botões de rota.
+  endereco: 'Av. Dr. Moraes Salles, 552 · Centro, Campinas - SP, 13010-000',
+  // Mesmo endereço em texto corrido: copiado no botão da 99 e enviado ao Uber.
+  enderecoRota: 'Av. Dr. Moraes Salles, 552 - Centro, Campinas - SP, 13010-000',
+  lat: -22.9078528,
+  lng: -47.0588698,
+  // Perfil da casa no Google (botão "Google Maps" e "Ver avaliações no Google").
+  perfilGoogle: 'https://www.google.com/maps/search/?api=1&query=The%20Brothers%20Barbershop&query_place_id=ChIJec5-tezJyJQRx2zNASmrkCQ',
 
-  // WhatsApp da casa. Vazio na demo: os botões abrem o WhatsApp sem destinatário.
-  // Na versão real: só dígitos com DDI, ex.: '5521999999999'.
-  whatsapp: '',
-  whatsappExibicao: '(21) 90000-0000',
+  // Telefone fixo, que também é o WhatsApp da casa (consta na bio do Instagram).
+  telefone: '551932330987', // só dígitos com DDI, para o link tel:
+  telefoneExibicao: '(19) 3233-0987',
+  whatsapp: '551932330987', // só dígitos com DDI
+  whatsappExibicao: '(19) 3233-0987',
+  instagram: { url: 'https://www.instagram.com/thebrothersbarber.shop/', usuario: '@thebrothersbarber.shop' },
 
-  // Link de avaliação do Google. Vazio na demo: o botão "Avalie a gente no Google" só mostra um aviso.
-  linkAvaliacao: '',
+  // Nota real no Google, com a data em que foi conferida. Atualize os três juntos.
+  // Os textos das avaliações NÃO são copiados para o site: os botões levam ao Google.
+  notaGoogle: { nota: 4.9, total: 87, conferidoEm: '2026-12-17' },
+  // Link de avaliação do Google ("Avalie a gente no Google").
+  linkAvaliacao: 'https://search.google.com/local/writereview?placeid=ChIJec5-tezJyJQRx2zNASmrkCQ',
 
   // Contato comercial da GBA Systems (B2B). Vazio = botão oculto.
   whatsappComercial: '',
 
   // ---------- Funcionamento ----------
-  // 0 = domingo ... 6 = sábado. Segunda a sábado, 9h às 21h. Sem pausa fixa de almoço:
-  // cada barbeiro pode ter pausa própria (equipe[].pausas).
+  // semana: um item por dia, 0 = domingo ... 6 = sábado. null = fechado.
+  // diasFechados: datas em que a casa não abre (feriados), "AAAA-MM-DD".
+  // Sem pausa fixa de almoço: cada barbeiro pode ter pausa própria (equipe[].pausas).
   horario: {
-    diasAbertos: [1, 2, 3, 4, 5, 6],
-    abre: '09:00',
-    fecha: '21:00',
-    texto: 'Segunda a sábado, 9h às 21h',
+    semana: [
+      null, // domingo
+      { abre: '09:00', fecha: '19:30' }, // segunda
+      { abre: '09:00', fecha: '19:30' }, // terça
+      { abre: '09:00', fecha: '19:30' }, // quarta
+      { abre: '09:00', fecha: '19:30' }, // quinta
+      { abre: '09:00', fecha: '19:30' }, // sexta
+      { abre: '07:30', fecha: '17:00' }, // sábado
+    ],
+    diasFechados: ['2026-12-25', '2027-01-01'],
+    // Textos do site (mantenha iguais à semana acima).
+    linhas: [
+      ['Segunda a sexta', '9h às 19h30'],
+      ['Sábado', '7h30 às 17h'],
+      ['Domingo', 'Fechado'],
+    ],
+    texto: 'Segunda a sexta, 9h às 19h30. Sábado, 7h30 às 17h',
     textoFechado: 'Domingo fechado',
+    textoFeriados: 'Fechado em 25/12 e 01/01',
   },
   intervaloGradeMin: 30, // horários oferecidos de 30 em 30 minutos
   janelaDias: 30, // o cliente marca de hoje até 29 dias à frente
@@ -65,49 +90,49 @@ export const CASA = Object.freeze({
   fuso: 'America/Sao_Paulo',
   offsetIso: '-03:00', // fuso fixo de Brasília (sem horário de verão desde 2019)
 
-  // ---------- Equipe (fotos ilustrativas) ----------
-  // id: string estável (UUID). foto: 4:5 (720x900). avatar: quadrado 160px.
-  // pausas: intervalos sem atendimento, próprios de cada barbeiro (opcional).
+  // ---------- Equipe ----------
+  // id: string estável (UUID). foto: 4:5. avatar: quadrado 160px.
+  // pausas: intervalos sem atendimento, próprios de cada barbeiro (opcional). Nenhuma informada pela casa.
   equipe: [
     {
       id: '6f1c2a4e-1b7d-4c55-9a10-0a1b2c3d4e01',
-      nome: 'Thiago',
-      tag: 'Degradê e social',
-      foto: 'assets/img/equipe/thiago.webp',
-      avatar: 'assets/img/equipe/thiago-avatar.webp',
-      fotoAlt: 'Thiago, barbeiro, de braços cruzados, camiseta e avental pretos',
+      nome: 'Naldo',
+      tag: 'Barbeiro',
+      foto: 'assets/img/equipe/equipe-naldo.webp',
+      avatar: 'assets/img/equipe/equipe-naldo-avatar.webp',
+      fotoAlt: 'Naldo, barbeiro de barba e colete preto, passando a navalha na cabeça de um cliente',
       whatsapp: '',
-      pausas: [{ inicio: '13:00', fim: '14:00', rotulo: 'Almoço' }],
+      pausas: [],
     },
     {
       id: '6f1c2a4e-1b7d-4c55-9a10-0a1b2c3d4e02',
-      nome: 'Seu Valdir',
-      tag: 'Barba e navalha',
-      foto: 'assets/img/equipe/valdir.webp',
-      avatar: 'assets/img/equipe/valdir-avatar.webp',
-      fotoAlt: 'Seu Valdir, barbeiro grisalho de barba, camisa preta e avental de couro',
+      nome: 'Val',
+      tag: 'Barbeiro',
+      foto: 'assets/img/equipe/equipe-val.webp',
+      avatar: 'assets/img/equipe/equipe-val-avatar.webp',
+      fotoAlt: 'Val, barbeiro de óculos e camiseta preta, fazendo a barba de um cliente reclinado na cadeira',
       whatsapp: '',
-      pausas: [{ inicio: '12:00', fim: '13:00', rotulo: 'Almoço' }],
+      pausas: [],
     },
     {
       id: '6f1c2a4e-1b7d-4c55-9a10-0a1b2c3d4e03',
-      nome: 'Léo',
-      tag: 'Cacheados e crespos',
-      foto: 'assets/img/equipe/leo.webp',
-      avatar: 'assets/img/equipe/leo-avatar.webp',
-      fotoAlt: 'Léo, barbeiro sorrindo, segurando máquina e tesoura',
+      nome: 'Michel',
+      tag: 'Barbeiro',
+      foto: 'assets/img/equipe/equipe-michel.webp',
+      avatar: 'assets/img/equipe/equipe-michel-avatar.webp',
+      fotoAlt: 'Michel, barbeiro de braços tatuados, sentado na cadeira de barbeiro com uma caneca na mão',
       whatsapp: '',
       pausas: [],
     },
     {
       id: '6f1c2a4e-1b7d-4c55-9a10-0a1b2c3d4e04',
-      nome: 'Davi',
-      tag: 'Corte clássico',
-      foto: 'assets/img/equipe/davi.webp',
-      avatar: 'assets/img/equipe/davi-avatar.webp',
-      fotoAlt: 'Davi, barbeiro sorrindo, segurando tesoura e pente',
+      nome: 'Victor',
+      tag: 'Barbeiro',
+      foto: 'assets/img/equipe/equipe-victor.webp',
+      avatar: 'assets/img/equipe/equipe-victor-avatar.webp',
+      fotoAlt: 'Victor, barbeiro de barba e óculos, cortando o cabelo cacheado de um cliente',
       whatsapp: '',
-      pausas: [{ inicio: '15:00', fim: '15:30', rotulo: 'Pausa' }],
+      pausas: [],
     },
   ],
 
@@ -129,33 +154,36 @@ export const CASA = Object.freeze({
   ],
 
   // ---------- Imagem do topo (hero) ----------
-  // Arquivos `${base}-${largura}.webp` e `.jpg` (reserva). width/height = a maior versão.
+  // Foto em retrato (4:5): moldura vertical à direita no desktop; no celular, atrás do texto.
   heroImagem: {
-    base: 'assets/img/hero/cadeiras',
-    larguras: [768, 1536],
-    width: 1536,
-    height: 1024,
-    alt: 'Duas cadeiras de barbeiro diante de um espelho (imagem ilustrativa)',
-    rotulo: 'Imagem ilustrativa',
-    // Fração da largura da imagem onde fica o centro das cadeiras (posiciona a foto no desktop)
-    focoX: 0.352,
+    src: 'assets/img/galeria/ambiente-bancada.webp',
+    width: 685,
+    height: 857,
+    alt: 'Bancada da barbearia com máquinas, tesouras, pentes, escova e borrifador em forma de caveira',
   },
 
-  // ---------- Galeria (fotos ilustrativas) ----------
+  // ---------- Faixa larga entre Serviços e Equipe ----------
+  faixa: {
+    src: 'assets/img/galeria/equipe-em-acao.webp',
+    width: 1536,
+    height: 1024,
+    alt: 'Naldo, Victor e Val atendendo clientes na barbearia',
+  },
+
+  // ---------- Galeria (só fotos da casa) ----------
   galeria: [
-    { src: 'assets/img/galeria/galeria-01.webp', width: 478, height: 638, rotulo: 'Degradê alto', alt: 'Corte curto com laterais e nuca bem baixas, topo penteado para trás, cliente de perfil' },
-    { src: 'assets/img/galeria/corte-cacheado-topo.webp', width: 600, height: 800, rotulo: 'Cachos no topo', alt: 'Cabelo cacheado volumoso no topo com laterais curtas, homem de barba' },
-    { src: 'assets/img/galeria/galeria-03.webp', width: 444, height: 592, rotulo: 'Risco e barba', alt: 'Corte com laterais baixas e risco lateral, barba alinhada' },
-    { src: 'assets/img/galeria/corte-liso-perfil.webp', width: 600, height: 800, rotulo: 'Social', alt: 'Cabelo liso curto penteado para o lado, laterais baixas, cliente de perfil' },
-    { src: 'assets/img/galeria/galeria-02.webp', width: 387, height: 516, rotulo: 'Desenho na nuca', alt: 'Nuca com degradê e desenho de linhas curvas feito na máquina' },
-    { src: 'assets/img/galeria/corte-crespo-capa.webp', width: 600, height: 800, rotulo: 'Crespo baixo', alt: 'Cabelo crespo curto e alinhado, cliente de barba sorrindo na cadeira' },
+    { src: 'assets/img/galeria/michel-cadeira.webp', width: 690, height: 840, rotulo: 'Michel', alt: 'Michel sentado na cadeira de barbeiro com uma caneca na mão' },
+    { src: 'assets/img/galeria/ambiente-quadro-boxe.webp', width: 637, height: 856, rotulo: 'Ambiente', alt: 'Quadro colorido de um boxeador com luvas vermelhas na parede da barbearia' },
+    { src: 'assets/img/galeria/ambiente-quadros-f1.webp', width: 638, height: 843, rotulo: 'Quadros de Fórmula 1', alt: 'Três quadros de Fórmula 1 na parede, com piloto brasileiro e carros de corrida' },
+    { src: 'assets/img/galeria/ambiente-bancada.webp', width: 685, height: 857, rotulo: 'Bancada', alt: 'Bancada com máquinas, tesouras, pentes, escova e borrifador em forma de caveira' },
+    { src: 'assets/img/galeria/equipe-em-acao.webp', width: 1536, height: 1024, rotulo: 'Equipe em ação', alt: 'Naldo, Victor e Val atendendo clientes' },
   ],
 
   // ---------- Só da demonstração ----------
   demo: {
     pin: '1234',
     horaSimulada: '14:00', // "agora" simulado no dia da demo
-    chaveStorage: 'casanobre.demo.v1',
+    chaveStorage: 'thebrothers.demo.v1',
   },
 });
 

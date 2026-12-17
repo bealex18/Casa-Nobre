@@ -1,11 +1,14 @@
-/* Casa Nobre: carregado por último, no site e no painel.
-   Cor de marca (areia) vem de js/casa.config.js e entra como --accent pelo js/ui.js.
-   O amarelo #FFD400 continua só para "novo pelo site" (--st-new). */
+/* The Brothers Barbershop: carregado por último, no site e no painel.
+   Preto e dourado da logo. A cor de marca (#CEA468) vem de js/casa.config.js e entra como
+   --accent pelo js/ui.js. O amarelo #FFD400 continua só para "novo pelo site" (--st-new). */
 
 :root {
-  --accent: #d8cbb4;
+  --accent: #cea468;
+  --accent-hover: #dcb77f;
   --accent-ink: #111111;
-  --accent-glow: rgba(216, 203, 180, 0.22);
+  --accent-glow: rgba(206, 164, 104, 0.24);
+  --accent-glow-forte: rgba(206, 164, 104, 0.42);
+  --accent-linha: rgba(206, 164, 104, 0.35);
 }
 
 /* ---------- Botões e destaques com a cor de marca ---------- */
@@ -15,8 +18,8 @@
   color: var(--accent-ink);
 }
 .btn--primary:hover {
-  background: #e6dccb;
-  border-color: #e6dccb;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 .hero__cta {
   box-shadow: 0 0 28px var(--accent-glow);
@@ -36,14 +39,15 @@
   display: block;
   border-radius: 50%;
 }
-/* Logo em arquivo: quadrado de cantos arredondados, fundo #111, sem distorção */
+/* Logo em arquivo: o selo redondo da casa, recortado em círculo (o arquivo tem cantos brancos).
+   A logo recebida tem só 150x150 px: pedir a versão em alta resolução. */
 .casa-logo--img {
   width: 100%;
   height: 100%;
-  border-radius: 22%;
+  border-radius: 50%;
   background: #111111;
-  object-fit: contain;
-  box-shadow: 0 0 0 1px rgba(216, 203, 180, 0.18);
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--accent-linha);
 }
 .ptop__logo,
 .footer__logo {
@@ -74,106 +78,71 @@
 .footer__brand .footer__name {
   margin: 0;
 }
-/* ---------- Hero: imagem das cadeiras dissolvida no preto ---------- */
+/* ---------- Hero: foto em retrato (bancada da casa) ----------
+   Desktop: moldura vertical à direita do texto, com filete dourado.
+   Celular e tablet: a foto fica atrás do texto, escurecida para o texto seguir legível. */
 .hero {
   background: #111111;
-}
-.hero__grid {
-  position: static;
 }
 .hero__text {
   position: relative;
   z-index: 1;
 }
 .hero__media {
-  position: relative;
   margin: 0;
-  overflow: hidden;
   background: #111111;
-}
-.hero__media picture {
-  display: contents;
 }
 .hero__img {
   display: block;
-  max-width: none;
-}
-.hero__media-tag {
-  position: absolute;
-  right: var(--s4);
-  bottom: var(--s3);
-  z-index: 1;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.7);
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-/* Celular e tablet: imagem em cima, largura total, 3:2, base dissolvendo no #111 */
 @media (max-width: 899px) {
-  .hero__grid {
-    padding-top: 0;
-    gap: var(--s4);
-  }
   .hero__media {
-    order: -1;
-    aspect-ratio: 3 / 2;
-    margin: 0 calc(-1 * var(--s4));
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
   }
   .hero__img {
-    position: absolute;
-    left: 0;
-    top: -30%;
-    width: 140%;
-    height: auto;
+    object-position: center 35%;
   }
-  .hero__media-tag {
-    bottom: 18%;
+  .hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(17, 17, 17, 0.62) 0%, rgba(17, 17, 17, 0.8) 45%, rgba(17, 17, 17, 0.94) 75%, #111111 100%);
   }
 }
 
-/* Desktop: metade direita (~62% da largura), cadeiras inteiras na parte visível.
-   A foto é posicionada pelo centro das cadeiras (--foco-x da config) e o quadro
-   inteiro some no preto: 35% à esquerda, 15% em cima e embaixo. */
 @media (min-width: 900px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: var(--s7);
+  }
   .hero__media {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 62%;
-    container-type: size;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 35%), linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, transparent 0%, #000 35%), linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
-    mask-composite: intersect;
+    position: relative;
+    justify-self: end;
+    width: min(100%, 430px);
+    aspect-ratio: var(--img-ratio, 4 / 5);
+    border-radius: 6px;
+    outline: 1px solid rgba(206, 164, 104, 0.55);
+    outline-offset: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   }
   .hero__img {
-    --ih: min(100cqh, 92cqw);
-    position: absolute;
-    height: var(--ih);
-    width: auto;
-    top: calc((100cqh - var(--ih)) / 2);
-    left: calc(66cqw - var(--foco-x, 0.35) * var(--img-ratio, 1.5) * var(--ih));
-    /* A borda da própria foto também some (a parede da foto é um pouco mais clara que o #111) */
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%), linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, transparent 0%, #000 10%), linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
-    mask-composite: intersect;
-  }
-  .hero__media-tag {
-    right: var(--s5);
-    bottom: var(--s4);
+    border-radius: 6px;
   }
 }
 
-/* Divisor do fim do hero: linha fina areia (vermelho é cor de status, não enfeite) */
+/* Divisor do fim do hero: filete dourado que some nas pontas (vermelho é cor de status, não enfeite) */
 .casa-divider {
   height: 1px;
-  background: rgba(216, 203, 180, 0.3);
+  background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--accent) 80%, transparent);
+  opacity: 0.55;
 }
 
 /* Próximo horário livre por barbeiro */
@@ -903,7 +872,7 @@
 .cn-sched .fit-btn:focus-visible {
   border-color: var(--accent);
   color: var(--accent);
-  background: rgba(216, 203, 180, 0.06);
+  background: rgba(206, 164, 104, 0.08);
 }
 
 /* Cartões de atendimento: fundo claro, faixa da cor de status à esquerda */
@@ -1008,7 +977,7 @@
 }
 @keyframes evflash {
   50% {
-    box-shadow: 0 0 0 6px rgba(216, 203, 180, 0.5);
+    box-shadow: 0 0 0 6px rgba(206, 164, 104, 0.5);
   }
 }
 @media (max-width: 640px) {
@@ -1651,7 +1620,7 @@ body.painel *::-webkit-scrollbar {
 .cn-sched .fit-btn:focus-visible,
 .cn-sched .fit-btn.is-armed {
   border-color: #5a5a5a;
-  background: rgba(216, 203, 180, 0.06);
+  background: rgba(206, 164, 104, 0.08);
   color: var(--accent);
 }
 .cn-sched .fit-btn:hover::before,
@@ -1728,4 +1697,98 @@ body.painel *::-webkit-scrollbar {
   .cn-sched thead .sched__barber {
     scroll-snap-align: start;
   }
+}
+
+/* =====================================================================
+   The Brothers: brilho dourado, faixa da equipe e rodapé com contato
+   ===================================================================== */
+
+/* Brilho dos botões grandes: dourado (o escuro.css tinha brilho amarelo) */
+.closing .btn--primary {
+  box-shadow: 0 0 28px var(--accent-glow);
+}
+.closing .btn--primary:hover {
+  box-shadow: 0 0 34px var(--accent-glow);
+}
+@keyframes hero-glow {
+  50% {
+    box-shadow: 0 0 46px var(--accent-glow-forte);
+  }
+}
+.sched__who:hover .sched__avatar,
+.sched__who.is-tap .sched__avatar {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 14px var(--accent-glow-forte);
+}
+.terms__sample {
+  background: rgba(206, 164, 104, 0.08);
+}
+
+/* Faixa larga entre Serviços e Equipe: a equipe em ação, de ponta a ponta */
+.casa-faixa {
+  position: relative;
+  margin: 0;
+  background: #111111;
+  border-top: 1px solid var(--accent-linha);
+  border-bottom: 1px solid var(--accent-linha);
+}
+.casa-faixa__img {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 42vw, 560px);
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+/* Rodapé: horário por dia e contatos */
+.casa-horas {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--s4);
+  margin: 0;
+}
+.casa-horas dt {
+  color: var(--white);
+  font-weight: 600;
+}
+.casa-horas dd {
+  margin: 0;
+  color: var(--gray-300);
+}
+.casa-contato {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+}
+.casa-contato__link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s2);
+  min-height: var(--tap);
+  align-content: center;
+  color: var(--white);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.casa-contato__v {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-linha);
+  text-underline-offset: 4px;
+}
+.casa-contato__link:hover {
+  color: var(--accent);
+}
+.casa-contato__link:hover .casa-contato__v {
+  text-decoration-color: var(--accent);
+}
+.casa-contato__k {
+  font-size: 13px;
+  color: var(--gray-300);
+}
+.footer__wa:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }

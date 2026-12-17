@@ -5,7 +5,7 @@
 
 import { CASA, barbeiroPorId, formatarCentavos as R$ } from './casa.config.js';
 import { abrirRepositorio } from './repo.js';
-import { ativo, diaAberto, diaDe, gradeHorarios, horaDe, intervaloDe, pausaNoIntervalo, normalizarServicos, precoParaCentavos, resumoPedido, rotuloDe, valorDe } from './regras.js';
+import { ativo, diaAberto, diaDe, expedienteDo, gradeHorarios, horaDe, intervaloDe, pausaNoIntervalo, normalizarServicos, precoParaCentavos, resumoPedido, rotuloDe, valorDe } from './regras.js';
 import { aplicarIdentidade, barraDemo, fill, h, icon, prontoParaUso, seguro, sessao, siteBase, toast } from './ui.js';
 import { mountGbaFooter } from './gba.js';
 import { ativarRolagem } from './rolagem.js';
@@ -17,8 +17,8 @@ const ses = sessao();
 const $ = (s) => document.querySelector(s);
 const foto = (p) => `${base}${p}`;
 const nomeB = (id) => barbeiroPorId(id)?.nome ?? '';
-const K_PIN = 'casanobre.painel.pin';
-const K_PERFIL = 'casanobre.painel.perfil';
+const K_PIN = 'thebrothers.painel.pin';
+const K_PERFIL = 'thebrothers.painel.perfil';
 const lerSes = (k) => {
   try {
     return ses?.getItem(k) || null;
@@ -116,7 +116,7 @@ async function entrar(perfil) {
   fill($('#sim-clock'), icon('clock', 16), `Agora ${ui.relogio.hora} (simulado)`);
   const nota = $('#closed-note');
   nota.hidden = !ui.relogio.fechadoHoje;
-  nota.textContent = ui.relogio.fechadoHoje ? `Hoje é domingo e a casa não abre. A demo mostra ${dataCurta(ui.relogio.dia)} como "Hoje".` : '';
+  nota.textContent = ui.relogio.fechadoHoje ? `Hoje a casa não abre (domingo ou feriado). A demo mostra ${dataCurta(ui.relogio.dia)} como "Hoje".` : '';
   montarAbas();
   await renderTudo();
 }
@@ -216,9 +216,8 @@ async function renderFiltros() {
 }
 
 // ---------- Agenda (padrão da demo Rafa: linhas de 30 min, uma coluna por barbeiro) ----------
+// As linhas seguem o horário do dia escolhido (sábado abre e fecha mais cedo).
 const PASSO = CASA.intervaloGradeMin;
-const ABRE = horaParaMin(CASA.horario.abre);
-const FECHA = horaParaMin(CASA.horario.fecha);
 const MIN_SERVICO = Math.min(...CASA.servicos.map((s) => s.duracaoMin));
 const fechado = (a) => a.status === 'faltou' || a.status === 'cancelado';
 
@@ -298,7 +297,8 @@ async function renderAgenda() {
   const diaPassado = ui.dia < hoje;
   const barbeiros = eDono() ? (ui.filtro === 'todos' ? CASA.equipe : CASA.equipe.filter((b) => b.id === ui.filtro)) : [barbeiroPorId(ui.perfil)];
   const doDia = await repo.listarAgendamentos({ dia: ui.dia, barbeiroId: meuId() });
-  const ultimaLinha = FECHA - PASSO;
+  const ex = expedienteDo(ui.dia) || { abre: horaParaMin('09:00'), fecha: horaParaMin('19:30') };
+  const ultimaLinha = ex.fecha - PASSO;
 
   const porB = Object.fromEntries(
     barbeiros.map((b) => {
@@ -326,7 +326,7 @@ async function renderAgenda() {
   );
 
   const linhas = [];
-  for (let m = ABRE; m <= ultimaLinha; m += PASSO) {
+  for (let m = ex.abre; m <= ultimaLinha; m += PASSO) {
     const agoraAqui = ehHoje && agora >= m && agora < m + PASSO;
     const passou = diaPassado || (ehHoje && m + PASSO <= agora);
     const tr = h('tr', { class: [agoraAqui && 'is-now', passou && 'is-past'].filter(Boolean).join(' ') || null });
@@ -460,7 +460,7 @@ async function abrirFicha(id) {
     ['Situação', STATUS_TXT[a.status]],
     [a.servicoIds.length > 1 ? 'Serviços' : 'Serviço', `${rotuloDe(a)} (${a.duracaoMin} min)`],
     ['Valor (exemplo)', Number.isInteger(a.precoFinalCentavos) ? `${R$(a.precoFinalCentavos)} (tabela ${R$(a.precoCentavos)})` : R$(a.precoCentavos)],
-    ['WhatsApp', a.telefone ? `${formatarTelefone(a.telefone)} (fictício)` : 'Não informado'],
+    ['WhatsApp', a.telefone ? `${formatarTelefone(a.telefone)} (de exemplo)` : 'Não informado'],
     ['Origem', a.origem === 'site' ? 'Marcado pelo site' : 'Encaixe no painel'],
     ['Histórico', historico.length ? `${historico.length} atendimento${historico.length > 1 ? 's' : ''}${eDono() ? ' na casa' : ' com você'}` : 'Primeira vez'],
   ];
@@ -531,14 +531,15 @@ function abrirEncaixe({ barbeiroId = null, hora = null } = {}) {
   const hoje = ui.relogio.dia;
   const bid = eDono() ? barbeiroId || (ui.filtro !== 'todos' ? ui.filtro : CASA.equipe[0].id) : ui.perfil;
   if (!hora) {
-    const prox = gradeHorarios().find((m) => ui.dia !== hoje || m >= ui.relogio.minutos);
-    hora = minParaHora(prox ?? ABRE);
+    const grade = gradeHorarios(ui.dia);
+    const prox = grade.find((m) => ui.dia !== hoje || m >= ui.relogio.minutos);
+    hora = minParaHora(prox ?? grade[0] ?? horaParaMin('09:00'));
   }
   enc.slugs = new Set(['corte']);
   enc.precoMexido = false;
   $('#fit-barber-field').hidden = !eDono();
   fill($('#fit-barber'), CASA.equipe.map((b) => h('option', { value: b.id, text: b.nome, selected: b.id === bid })));
-  fill($('#fit-time'), gradeHorarios().map((m) => h('option', { value: minParaHora(m), text: minParaHora(m), selected: minParaHora(m) === hora })));
+  fill($('#fit-time'), gradeHorarios(ui.dia).map((m) => h('option', { value: minParaHora(m), text: minParaHora(m), selected: minParaHora(m) === hora })));
   fill(
     $('#fit-services'),
     CASA.servicos.map((s) =>
