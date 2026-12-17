@@ -74,28 +74,106 @@
 .footer__brand .footer__name {
   margin: 0;
 }
-.casa-hero-logo {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+/* ---------- Hero: imagem das cadeiras dissolvida no preto ---------- */
+.hero {
+  background: #111111;
 }
-.casa-hero-logo [data-logo] {
+.hero__grid {
+  position: static;
+}
+.hero__text {
+  position: relative;
+  z-index: 1;
+}
+.hero__media {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: #111111;
+}
+.hero__media picture {
+  display: contents;
+}
+.hero__img {
   display: block;
-  width: 150px;
-  margin: 12px 0 0 4px;
+  max-width: none;
 }
-.casa-hero-logo [data-logo] svg,
-.casa-hero-logo [data-logo] img {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.6));
+.hero__media-tag {
+  position: absolute;
+  right: var(--s4);
+  bottom: var(--s3);
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.7);
+  pointer-events: none;
 }
-@media (min-width: 900px) {
-  .casa-hero-logo [data-logo] {
-    width: 230px;
-    margin: 48px 0 0 24px;
+
+/* Celular e tablet: imagem em cima, largura total, 3:2, base dissolvendo no #111 */
+@media (max-width: 899px) {
+  .hero__grid {
+    padding-top: 0;
+    gap: var(--s4);
   }
+  .hero__media {
+    order: -1;
+    aspect-ratio: 3 / 2;
+    margin: 0 calc(-1 * var(--s4));
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+  }
+  .hero__img {
+    position: absolute;
+    left: 0;
+    top: -30%;
+    width: 140%;
+    height: auto;
+  }
+  .hero__media-tag {
+    bottom: 18%;
+  }
+}
+
+/* Desktop: metade direita (~62% da largura), cadeiras inteiras na parte visível.
+   A foto é posicionada pelo centro das cadeiras (--foco-x da config) e o quadro
+   inteiro some no preto: 35% à esquerda, 15% em cima e embaixo. */
+@media (min-width: 900px) {
+  .hero__media {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 62%;
+    container-type: size;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 35%), linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0%, #000 35%), linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .hero__img {
+    --ih: min(100cqh, 92cqw);
+    position: absolute;
+    height: var(--ih);
+    width: auto;
+    top: calc((100cqh - var(--ih)) / 2);
+    left: calc(66cqw - var(--foco-x, 0.35) * var(--img-ratio, 1.5) * var(--ih));
+    /* A borda da própria foto também some (a parede da foto é um pouco mais clara que o #111) */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%), linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0%, #000 10%), linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .hero__media-tag {
+    right: var(--s5);
+    bottom: var(--s4);
+  }
+}
+
+/* Divisor do fim do hero: linha fina areia (vermelho é cor de status, não enfeite) */
+.casa-divider {
+  height: 1px;
+  background: rgba(216, 203, 180, 0.3);
 }
 
 /* Próximo horário livre por barbeiro */

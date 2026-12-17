@@ -128,6 +128,19 @@ export const CASA = Object.freeze({
     { id: 'c0b0c001-0000-4000-8000-000000000004', servicos: ['corte', 'barba', 'sobrancelha'], nome: 'Completo', precoCentavos: 9500 },
   ],
 
+  // ---------- Imagem do topo (hero) ----------
+  // Arquivos `${base}-${largura}.webp` e `.jpg` (reserva). width/height = a maior versão.
+  heroImagem: {
+    base: 'assets/img/hero/cadeiras',
+    larguras: [768, 1536],
+    width: 1536,
+    height: 1024,
+    alt: 'Duas cadeiras de barbeiro diante de um espelho (imagem ilustrativa)',
+    rotulo: 'Imagem ilustrativa',
+    // Fração da largura da imagem onde fica o centro das cadeiras (posiciona a foto no desktop)
+    focoX: 0.352,
+  },
+
   // ---------- Galeria (fotos ilustrativas) ----------
   galeria: [
     { src: 'assets/img/galeria/galeria-01.webp', width: 478, height: 638, rotulo: 'Degradê alto', alt: 'Corte curto com laterais e nuca bem baixas, topo penteado para trás, cliente de perfil' },
