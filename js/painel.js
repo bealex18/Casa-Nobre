@@ -8,6 +8,7 @@ import { abrirRepositorio } from './repo.js';
 import { ativo, diaAberto, diaDe, gradeHorarios, horaDe, intervaloDe, pausaNoIntervalo, normalizarServicos, precoParaCentavos, resumoPedido, rotuloDe, valorDe } from './regras.js';
 import { aplicarIdentidade, barraDemo, fill, h, icon, prontoParaUso, seguro, sessao, siteBase, toast } from './ui.js';
 import { mountGbaFooter } from './gba.js';
+import { ativarRolagem } from './rolagem.js';
 import { dataCurta, diaHumano, formatarTelefone, horaParaMin, linkWhatsapp, minParaHora, normalizarTelefone, primeiroNome, rotuloDia, somarDias } from './util.js';
 
 const base = siteBase();
@@ -42,7 +43,7 @@ barraDemo({ atual: 'painel', base, aoReiniciar: async () => {
 mountGbaFooter({ base });
 
 const STATUS_TXT = { agendado: 'Agendado', atendido: 'Atendido', faltou: 'Faltou', cancelado: 'Cancelado', novo_site: 'Novo pelo site' };
-const ui = { perfil: null, aba: 'agenda', dia: null, filtro: 'todos', busca: '', relogio: null, achado: null };
+const ui = { perfil: null, aba: 'agenda', dia: null, filtro: 'todos', busca: '', relogio: null, achado: null, maisDatas: false, ponteiro: 'mouse' };
 const eDono = () => ui.perfil === 'dono';
 const meuId = () => (eDono() ? null : ui.perfil); // filtro de dados do perfil barbeiro
 
@@ -145,22 +146,23 @@ async function trocarAba(id) {
 // ---------- Cartões do dia ----------
 async function renderKpis() {
   const k = await repo.resumoDia({ barbeiroId: meuId() });
+  // Só 4 números no topo; os valores em dinheiro ficam na aba "Valores".
   const itens = [
     ['Na agenda hoje', k.naAgenda, 'kcard--sched', k.novosSite ? `${k.novosSite} novo${k.novosSite > 1 ? 's' : ''} pelo site` : ''],
     ['Atendidos', k.atendidos, 'kcard--done'],
     ['Faltas e cancelados', k.faltasCancelados, 'kcard--lost'],
     ['Clientes sumidos', k.sumidos, 'kcard--absent'],
-    ['Arrecadado hoje', R$(k.arrecadadoCentavos), 'kcard--done', 'exemplo'],
-    ['A receber hoje', R$(k.aReceberCentavos), 'kcard--sched', 'exemplo'],
   ];
-  fill($('#kpis'), itens.map(([l, v, c, ex]) => h('li', { class: `kcard ${c}` }, h('span', { class: 'kcard__v', text: String(v) }), h('span', { class: 'kcard__l', text: l }), ex ? h('span', { class: 'kcard__ex', text: ex }) : null)));
+  fill($('#kpis'), itens.map(([l, v, c, sub]) => h('li', { class: `kcard ${c}` }, h('span', { class: 'kcard__v', text: String(v) }), h('span', { class: 'kcard__l', text: l }), sub ? h('span', { class: 'kcard__sub' }, h('i', { 'aria-hidden': 'true' }), sub) : null)));
 }
 
 // ---------- Abas de dia e filtro de barbeiro ----------
+// Hoje e os próximos 6 dias abertos; "Mais datas" mostra também os dias anteriores e os seguintes.
 async function diasDaAgenda() {
   const hoje = ui.relogio.dia;
   const out = [];
-  for (let i = -3; out.length < 17 && i < 40; i++) {
+  const [de, max] = ui.maisDatas ? [-3, 21] : [0, 7];
+  for (let i = de; out.length < max && i < 60; i++) {
     const d = somarDias(hoje, i);
     if (diaAberto(d)) out.push(d);
   }
@@ -188,6 +190,9 @@ async function renderFiltros() {
   );
   const sel = $('#day-tabs [aria-pressed="true"]');
   if (sel) $('#day-tabs').scrollLeft = sel.offsetLeft - $('#day-tabs').offsetLeft - 60;
+  const mais = $('#more-dates');
+  mais.textContent = ui.maisDatas ? 'Menos datas' : 'Mais datas';
+  mais.setAttribute('aria-expanded', String(ui.maisDatas));
 
   const chips = $('#barber-chips');
   chips.hidden = !eDono();
@@ -203,7 +208,7 @@ async function renderFiltros() {
           { class: 'chipf', type: 'button', 'aria-pressed': String(ui.filtro === b.id), 'aria-label': `${b.nome}${porB[b.id] ? `, ${porB[b.id]} novo pelo site` : ''}`, onclick: () => ((ui.filtro = b.id), renderAgenda()) },
           h('img', { src: foto(b.avatar), width: '26', height: '26', alt: '' }),
           b.nome,
-          porB[b.id] ? h('span', { class: 'dtab__dot', style: { position: 'static' }, 'aria-hidden': 'true', text: String(porB[b.id]) }) : null,
+          porB[b.id] ? h('span', { class: 'chipf__n', 'aria-hidden': 'true', text: String(porB[b.id]) }) : null,
         ),
       ),
     );
@@ -249,11 +254,11 @@ function cartao(a, b, sobrepostos) {
       class: `appt cn-appt cn-appt--${a.status}`,
       type: 'button',
       'data-appt': a.id,
-      'aria-label': `${horaDe(a)} às ${minParaHora(fim)}, ${a.clienteNome}, ${rotuloDe(a)}, ${R$(valorDe(a))} (valor de exemplo), ${b.nome}. ${STATUS_TXT[a.status]}${a.observacoes ? ', com observação' : ''}. Abrir ficha.`,
+      'aria-label': `${horaDe(a)} às ${minParaHora(fim)}, ${a.clienteNome}, ${rotuloDe(a)}, ${b.nome}. ${STATUS_TXT[a.status]}${a.observacoes ? ', com observação' : ''}. Abrir ficha.`,
       onclick: () => abrirFicha(a.id),
     },
     h('span', { class: 'appt__name', text: a.clienteNome }),
-    h('span', { class: 'appt__meta', text: `${horaDe(a)}–${minParaHora(fim)} · ${rotuloDe(a)} · ${R$(valorDe(a))}` }),
+    h('span', { class: 'appt__meta' }, h('span', { class: 'appt__time', text: `${horaDe(a)}–${minParaHora(fim)}` }), h('span', { text: rotuloDe(a) })),
     (() => {
       const t = etiquetasDe(a, sobrepostos);
       return t.length ? h('span', { class: 'appt__tags' }, t) : null;
@@ -270,6 +275,19 @@ function linhaFechada(a) {
     h('span', { class: 'is-struck', text: a.clienteNome }),
     h('span', { class: 'tag cn-tag cn-tag--lost', text: STATUS_TXT[a.status] }),
   );
+}
+
+// Espaço livre: com mouse ou teclado, o "+ Encaixar" já aparece (hover/foco) e abre direto.
+// No toque, o 1º toque mostra o "+ Encaixar" e o 2º abre o encaixe.
+function tocarEncaixe(e, barbeiroId, hora) {
+  const cel = e.currentTarget;
+  if (ui.ponteiro === 'touch' && !cel.classList.contains('is-armed')) {
+    for (const x of document.querySelectorAll('.fit-btn.is-armed')) x.classList.remove('is-armed');
+    cel.classList.add('is-armed');
+    return;
+  }
+  cel.classList.remove('is-armed');
+  abrirEncaixe({ barbeiroId, hora });
 }
 
 async function renderAgenda() {
@@ -348,8 +366,8 @@ async function renderAgenda() {
           { class: 'sched__cell sched__cell--free' },
           fechadosAqui,
           passou
-            ? h('span', { class: 'sched__muted', text: 'Livre' })
-            : h('button', { class: 'fit-btn', type: 'button', 'aria-label': `Encaixar com ${b.nome} às ${minParaHora(m)}`, onclick: () => abrirEncaixe({ barbeiroId: b.id, hora: minParaHora(m) }) }, '+ Encaixar'),
+            ? null
+            : h('button', { class: 'fit-btn', type: 'button', 'aria-label': `Encaixar com ${b.nome} às ${minParaHora(m)}`, onclick: (e) => tocarEncaixe(e, b.id, minParaHora(m)) }, h('span', { text: '+ Encaixar' })),
         ),
       );
     }
@@ -358,7 +376,7 @@ async function renderAgenda() {
 
   const tabela = h(
     'table',
-    { class: `sched cn-sched${barbeiros.length === 1 ? ' sched--single' : ''}`, style: { minWidth: barbeiros.length === 1 ? '0' : `${76 + barbeiros.length * 210}px` } },
+    { class: `sched cn-sched${barbeiros.length === 1 ? ' sched--single' : ''}`, style: `--n: ${barbeiros.length}` },
     h('caption', { class: 'visually-hidden', text: `Agenda de ${diaHumano(ui.dia, hoje)}, por barbeiro` }),
     h('colgroup', {}, h('col', { class: 'cn-col-time' }), barbeiros.map(() => h('col', {}))),
     thead,
@@ -853,6 +871,14 @@ $('#logout').addEventListener('click', () => {
   location.reload();
 });
 $('#fit-open').addEventListener('click', () => abrirEncaixe());
+$('#more-dates').addEventListener('click', () => {
+  ui.maisDatas = !ui.maisDatas;
+  renderAgenda();
+});
+$('#cols').addEventListener('pointerdown', (e) => (ui.ponteiro = e.pointerType), true);
+ativarRolagem($('#day-tabs'), { setas: true });
+ativarRolagem($('#barber-chips'));
+ativarRolagem($('#cols'));
 $('#fit-form').addEventListener('submit', salvarEncaixe);
 $('#fit-cancel').addEventListener('click', () => $('#fit-dialog').close());
 for (const id of ['#fit-name', '#fit-phone']) $(id).addEventListener('input', atualizarEncaixe);

@@ -1132,29 +1132,522 @@
   }
 }
 
-/* Cartões do dia compactos no celular: 3 por linha, para a agenda aparecer logo */
-@media (max-width: 640px) {
-  .kgrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .kcard {
-    padding: 8px;
-  }
-  .kcard__v {
-    font-size: 16px;
-    white-space: nowrap;
-  }
-  .kcard__l {
-    font-size: 12px;
-    line-height: 1.2;
-  }
-  .kcard__ex {
-    display: none;
-  }
-}
-
 /* Blocos de valores nunca alargam a página no celular */
 .vblock {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* =====================================================================
+   PAINEL · limpeza visual: escala de espaço, sem barras de rolagem, menos ruído
+   ===================================================================== */
+:root {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --card-bg: #1a1a1a;
+  --soft-text: #a3a3a3; /* 7,3:1 sobre #1a1a1a */
+}
+
+/* Barras de rolagem nativas escondidas; a rolagem continua (toque, trackpad, roda, teclado, arrastar) */
+html:has(body.painel),
+body.painel,
+body.painel * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html:has(body.painel)::-webkit-scrollbar,
+body.painel::-webkit-scrollbar,
+body.painel *::-webkit-scrollbar {
+  display: none;
+}
+
+/* Degradê nas bordas com mais conteúdo (cor do fundo do cartão) */
+.rola {
+  position: relative;
+  min-width: 0;
+}
+.rola:has(> [hidden]) {
+  display: none;
+}
+.rola__fade {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.rola__fade--l,
+.rola__fade--r {
+  top: 0;
+  bottom: 0;
+  width: 24px;
+}
+.rola__fade--l {
+  left: 0;
+  background: linear-gradient(to right, var(--card-bg), rgba(26, 26, 26, 0));
+}
+.rola__fade--r {
+  right: 0;
+  background: linear-gradient(to left, var(--card-bg), rgba(26, 26, 26, 0));
+}
+.rola__fade--t,
+.rola__fade--b {
+  left: 0;
+  right: 0;
+  height: 24px;
+}
+.rola__fade--t {
+  display: none; /* o cabeçalho fixo da agenda já marca o topo */
+}
+.rola__fade--b {
+  bottom: 0;
+  background: linear-gradient(to top, var(--card-bg), rgba(26, 26, 26, 0));
+}
+.rola.tem-l .rola__fade--l,
+.rola.tem-r .rola__fade--r,
+.rola.tem-b .rola__fade--b {
+  opacity: 1;
+}
+.rola:has(> .cols) .rola__fade--l {
+  left: 76px; /* depois da coluna fixa de horários */
+}
+.is-arrastando {
+  cursor: grabbing;
+  user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dtabs,
+  .chips,
+  .cols {
+    cursor: grab;
+  }
+  .dtabs button,
+  .chips button,
+  .cols button {
+    cursor: pointer;
+  }
+}
+
+/* Setas discretas das abas de dia (só desktop), no estilo do carrossel de avaliações */
+.rola__seta {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 641px) {
+  .rola--setas .rola__seta {
+    position: absolute;
+    top: 50%;
+    z-index: 6;
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+    padding: 0;
+    border: 1px solid #444;
+    border-radius: 50%;
+    background: #222;
+    color: #fff;
+    cursor: pointer;
+    transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .rola__seta--prev {
+    left: 0;
+  }
+  .rola__seta--next {
+    right: 0;
+  }
+  .rola__seta:hover:not(:disabled) {
+    background: #2e2e2e;
+    border-color: #888;
+  }
+  .rola__seta:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Ritmo da página: 32px entre blocos grandes, 16px entre itens relacionados */
+.pview {
+  padding: var(--sp-6) var(--sp-5) var(--sp-7);
+}
+.pview > * + * {
+  margin-top: var(--sp-4);
+}
+#v-agenda > * + * {
+  margin-top: var(--sp-6);
+}
+.phead {
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.phead .panel-title {
+  margin: 0;
+}
+
+/* Cartões do topo: 4 números grandes */
+.kgrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+.kcard {
+  gap: var(--sp-1);
+  padding: var(--sp-5);
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: var(--card-bg);
+}
+.kcard__v {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.kcard__l {
+  margin-top: var(--sp-1);
+  font-size: 13px;
+  color: var(--soft-text);
+}
+.kcard__sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--sp-2);
+  font-size: 12px;
+  color: #e8e0c8;
+}
+.kcard__sub i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--st-new);
+}
+
+/* Bloco da agenda */
+.agenda-card {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  background: var(--card-bg);
+  border-radius: 12px;
+}
+.agenda-card > * + * {
+  margin-top: 0;
+}
+.agenda-card__head {
+  margin-bottom: var(--sp-2); /* 16 + 8 = 24px até as abas */
+}
+.agenda-card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+.agenda-card__title .panel-title {
+  font-size: 24px;
+}
+.tag--quiet {
+  border: 1px solid #333;
+  background: transparent;
+  color: var(--soft-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Abas de dia: 7 dias + "Mais datas" */
+.dtabs-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.dtabs-row > .rola {
+  flex: 1;
+}
+.dtabs {
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0;
+}
+.dtab {
+  min-width: 72px;
+  min-height: 64px;
+  padding: var(--sp-3);
+  border-radius: 10px;
+  background: #222;
+  border-color: #333;
+}
+.dtab strong {
+  font-size: 14px;
+}
+.dtab small {
+  font-size: 12px;
+  color: var(--soft-text);
+}
+.dtab[aria-pressed='true'] small {
+  color: #3a3a3a;
+}
+.dtab__dot {
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+  line-height: 0;
+}
+.dtabs-more {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dtabs-more:hover,
+.dtabs-more:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Chips de barbeiro */
+.chips {
+  gap: var(--sp-3);
+  padding: 0;
+  overflow-x: auto;
+}
+.chipf {
+  gap: var(--sp-2);
+  padding: 0 var(--sp-4) 0 var(--sp-1);
+  background: #222;
+  border-color: #333;
+}
+.chipf img {
+  width: 32px;
+  height: 32px;
+}
+.chipf__n {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--st-new);
+  color: #111;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Legenda: uma linha, discreta, sem caixa */
+.slegend {
+  flex-wrap: nowrap;
+  gap: var(--sp-4);
+  overflow-x: auto;
+  font-size: 12px;
+  color: var(--soft-text);
+  white-space: nowrap;
+}
+.slegend i {
+  width: 12px;
+  height: 12px;
+}
+
+/* Agenda: linhas de 64px, 16px entre colunas, rola por dentro só passando de 70vh */
+.cols {
+  max-height: 70vh;
+  border: 0;
+  border-radius: 0;
+  background: var(--card-bg);
+}
+.cn-sched {
+  border-spacing: var(--sp-4) 0;
+  min-width: calc(76px + var(--n, 1) * 236px);
+}
+.cn-sched.sched--single {
+  min-width: 0;
+}
+.cn-sched th,
+.cn-sched td {
+  border-right: 0;
+  border-bottom: 1px solid #262626;
+}
+.cn-sched thead th {
+  padding: var(--sp-4) var(--sp-2) var(--sp-4) 0;
+  background: var(--card-bg);
+  border-bottom: 1px solid #333;
+}
+.cn-sched .sched__corner {
+  background: var(--card-bg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cn-sched .sched__who {
+  gap: var(--sp-3);
+}
+.cn-sched .sched__avatar {
+  width: 40px;
+  height: 40px;
+}
+.cn-sched .sched__bname {
+  gap: 2px;
+}
+.cn-sched .sched__time {
+  height: 64px;
+  padding: var(--sp-3) 0 !important;
+  background: var(--card-bg);
+  font-size: 14px;
+}
+.cn-sched .sched__cell {
+  height: 64px;
+  padding: var(--sp-1) 0;
+}
+.cn-sched .sched__cell--break {
+  padding-left: var(--sp-3) !important;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--soft-text);
+}
+.cn-appt {
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  min-height: 56px;
+  border-radius: 10px;
+}
+.cn-appt .appt__name {
+  font-size: 15px;
+}
+.cn-appt .appt__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-2);
+  font-size: 12px;
+}
+.cn-appt .appt__time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cn-appt .appt__tags {
+  margin-top: var(--sp-1);
+}
+.cn-closed {
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 10px;
+}
+
+/* Horário livre: só uma linha tracejada; "+ Encaixar" aparece no hover, foco ou 1º toque */
+.cn-sched .fit-btn {
+  position: relative;
+  min-height: 56px;
+  height: 100%;
+  border: 1px dashed transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+}
+.cn-sched .fit-btn::before {
+  content: '';
+  position: absolute;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  top: 50%;
+  border-top: 1px dashed #2f2f2f;
+}
+.cn-sched .fit-btn span {
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.cn-sched .fit-btn:hover,
+.cn-sched .fit-btn:focus-visible,
+.cn-sched .fit-btn.is-armed {
+  border-color: #5a5a5a;
+  background: rgba(216, 203, 180, 0.06);
+  color: var(--accent);
+}
+.cn-sched .fit-btn:hover::before,
+.cn-sched .fit-btn:focus-visible::before,
+.cn-sched .fit-btn.is-armed::before {
+  opacity: 0;
+}
+.cn-sched .fit-btn:hover span,
+.cn-sched .fit-btn:focus-visible span,
+.cn-sched .fit-btn.is-armed span {
+  opacity: 1;
+}
+.cn-sched .fit-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rola__fade,
+  .rola__seta,
+  .cn-sched .fit-btn span {
+    transition: none;
+  }
+}
+
+/* ---------- Celular (375px) ---------- */
+@media (max-width: 640px) {
+  .pview {
+    padding: var(--sp-5) var(--sp-4) var(--sp-7);
+  }
+  #v-agenda > * + * {
+    margin-top: var(--sp-5);
+  }
+  .kgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-3);
+  }
+  .kcard {
+    padding: var(--sp-4);
+  }
+  .kcard__v {
+    font-size: 28px;
+  }
+  .agenda-card {
+    padding: var(--sp-4);
+  }
+  .vcard__value {
+    font-size: 19px;
+  }
+  .dtabs-row {
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .dtabs-row > .rola {
+    flex: 1 1 100%;
+  }
+  .dtabs-more {
+    margin-left: auto;
+    padding: 0 var(--sp-3);
+  }
+  .rola:has(> .cols) .rola__fade--l {
+    left: 62px;
+  }
+  .cols {
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 78px;
+  }
+  .cn-sched {
+    min-width: calc(62px + var(--n, 1) * 296px);
+  }
+  .cn-sched:not(.sched--single) .cn-col-time + col,
+  .cn-sched:not(.sched--single) col + col {
+    width: 280px;
+  }
+  .cn-sched thead .sched__barber {
+    scroll-snap-align: start;
+  }
 }

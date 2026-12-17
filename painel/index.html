@@ -84,19 +84,25 @@
           <section aria-labelledby="kpi-title">
             <div class="phead">
               <h2 id="kpi-title" class="panel-title">Resumo de hoje</h2>
-              <span class="tag tag--sim">Valores de exemplo da demo</span>
+              <span class="tag tag--sim">Dados de exemplo da demo</span>
             </div>
             <ul class="kgrid" id="kpis"></ul>
           </section>
 
-          <section class="card" aria-labelledby="agenda-title">
-            <div class="phead">
-              <h2 id="agenda-title" class="panel-title">Agenda</h2>
+          <section class="card agenda-card" aria-labelledby="agenda-title">
+            <div class="phead agenda-card__head">
+              <div class="agenda-card__title">
+                <h2 id="agenda-title" class="panel-title">Agenda</h2>
+                <span class="tag tag--sim tag--quiet">Valores de exemplo</span>
+              </div>
               <div class="abar">
                 <button class="btn btn--primary" type="button" id="fit-open">+ Encaixar</button>
               </div>
             </div>
-            <div class="dtabs" id="day-tabs" role="group" aria-label="Dia"></div>
+            <div class="dtabs-row">
+              <div class="dtabs" id="day-tabs" role="group" aria-label="Dia"></div>
+              <button class="dtabs-more" type="button" id="more-dates" aria-expanded="false">Mais datas</button>
+            </div>
             <div class="chips" id="barber-chips" role="group" aria-label="Mostrar barbeiro" hidden></div>
             <ul class="slegend" aria-label="Legenda das cores">
               <li><i class="sw-done"></i>Atendido</li>
@@ -104,10 +110,9 @@
               <li><i class="sw-lost"></i>Cancelou ou faltou</li>
               <li><i class="sw-new"></i>Novo pelo site</li>
               <li><i class="sw-free"></i>Livre</li>
-              <li><span class="tag tag--sim">Valores de exemplo</span></li>
             </ul>
             <div class="cols" id="cols" tabindex="0" aria-label="Agenda do dia por barbeiro (role para os lados no celular)"></div>
-            <p class="card__note" id="agenda-note">Toque num cartão para abrir a ficha. Use "+ Encaixar" num horário livre.</p>
+            <p class="card__note" id="agenda-note">Toque num cartão para abrir a ficha. Passe o mouse ou toque num horário livre para encaixar.</p>
           </section>
 
           <section class="card" aria-labelledby="search-title">
