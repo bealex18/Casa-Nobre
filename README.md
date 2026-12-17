@@ -7,14 +7,13 @@ Tudo roda no navegador (simulação local). Nada é enviado a servidor e nenhuma
 - `/painel/` painel da barbearia: PIN `1234` ou "Entrar na demo (1 clique)". Perfil de dono (casa toda) ou de cada barbeiro (só a própria agenda).
 - `/termos/` termos simplificados.
 
-Esta pasta é independente da demo Rafa Barbeiro (raiz do repositório). Nada da Rafa foi alterado.
+Projeto independente da demo Rafa Barbeiro. Nada da Rafa foi alterado.
 
 ## Rodar no computador
 
 Sem build. Sirva a pasta com qualquer servidor estático (ES modules não funcionam em `file://`):
 
 ```bash
-cd casa-nobre
 python3 -m http.server 8765
 ```
 
@@ -23,7 +22,6 @@ Abra http://localhost:8765/ e http://localhost:8765/painel/.
 Testes das regras e do repositório (Node 20+):
 
 ```bash
-cd casa-nobre
 npm test
 ```
 
@@ -55,11 +53,11 @@ Fotos da equipe: 4:5, até 900px de largura, em `assets/img/equipe/`.
 Projeto novo na Vercel, apontando para este repositório:
 
 1. Add New Project, importe o repositório.
-2. Root Directory: `casa-nobre`.
+2. Root Directory: a raiz (padrão).
 3. Framework Preset: Other. Sem build command, sem output directory.
 4. Deploy.
 
-`vercel.json` e `.vercelignore` desta pasta escondem `tests/`, `README.md`, `SUPABASE-PLANO.md` e `package.json` do site publicado e marcam tudo como `noindex`.
+`vercel.json` e `.vercelignore` escondem `tests/`, `README.md`, `SUPABASE-PLANO.md` e `package.json` do site publicado e marcam tudo como `noindex`.
 
 ## Créditos
 
