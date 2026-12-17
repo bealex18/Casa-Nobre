@@ -28,13 +28,6 @@
   box-shadow: 0 0 34px var(--accent-glow);
 }
 
-/* ---------- Topo ---------- */
-.casa-topbar-logo {
-  display: inline-flex;
-  width: 44px;
-  height: 44px;
-  flex: none;
-}
 .casa-logo {
   display: block;
   border-radius: 50%;
@@ -1791,4 +1784,349 @@ body.painel *::-webkit-scrollbar {
 .footer__wa:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* =====================================================================
+   Menu do topo: pílula flutuante, fixa abaixo da barra de demonstração
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+/* Títulos das seções não ficam escondidos atrás da barra de demonstração + menu */
+main [id] {
+  scroll-margin-top: calc(var(--banner-h, 0px) + 92px);
+}
+
+.casa-nav {
+  position: sticky;
+  top: var(--banner-h, 0px);
+  z-index: 45;
+  padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+  pointer-events: none; /* só a pílula e o menu recebem clique; o resto da faixa deixa passar */
+}
+.casa-nav__pill,
+.casa-nav__menu {
+  pointer-events: auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(130% 220% at 0% 50%, rgba(206, 164, 104, 0.3) 0%, rgba(206, 164, 104, 0.08) 32%, rgba(206, 164, 104, 0) 58%),
+    rgba(17, 17, 17, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+/* Sem desfoque: fundo escuro sólido, com o mesmo brilho dourado */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .casa-nav__pill,
+  .casa-nav__menu {
+    background:
+      radial-gradient(130% 220% at 0% 50%, rgba(206, 164, 104, 0.3) 0%, rgba(206, 164, 104, 0.08) 32%, rgba(206, 164, 104, 0) 58%),
+      #141414;
+  }
+}
+.casa-nav__pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 1240px;
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 7px 8px 7px 9px;
+  border-radius: 999px;
+}
+.casa-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-width: 0;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 999px;
+}
+.casa-nav__logo {
+  display: inline-flex;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.casa-nav__name {
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.casa-nav__links {
+  display: none;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+}
+.casa-nav__links ul,
+.casa-nav__menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.casa-nav__links ul {
+  display: flex;
+  gap: 2px;
+}
+.casa-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.casa-nav__link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.casa-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-left: auto;
+}
+.casa-nav__wa,
+.casa-nav__toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.casa-nav__wa:hover,
+.casa-nav__toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.casa-nav__wa {
+  display: none;
+}
+.casa-nav__cta {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.casa-nav__bars {
+  display: grid;
+  gap: 4px;
+  width: 18px;
+}
+.casa-nav__bars span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.casa-nav.is-open .casa-nav__bars span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.casa-nav.is-open .casa-nav__bars span:nth-child(2) {
+  opacity: 0;
+}
+.casa-nav.is-open .casa-nav__bars span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+.casa-nav__brand:focus-visible,
+.casa-nav__link:focus-visible,
+.casa-nav__wa:focus-visible,
+.casa-nav__toggle:focus-visible,
+.casa-nav__mlink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Menu suspenso (celular e tablet) */
+.casa-nav__menu {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  max-width: 1240px;
+  margin: 0 auto;
+  max-height: calc(100svh - var(--banner-h, 0px) - 100px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 22px;
+}
+.casa-nav__menu[hidden] {
+  display: none;
+}
+.casa-nav__mlink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.casa-nav__mlink:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.casa-nav__mlink--wa {
+  margin-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0 0 14px 14px;
+  color: var(--accent);
+}
+
+@media (min-width: 480px) {
+  .casa-nav__pill {
+    padding-right: 10px;
+  }
+}
+@media (max-width: 479px) {
+  .casa-nav__name {
+    display: none; /* celular estreito: logo, "Agendar" e menu */
+  }
+}
+/* Os 6 links cabem: aparecem no centro, com o WhatsApp; o botão de menu some */
+@media (min-width: 1000px) {
+  .casa-nav__links,
+  .casa-nav__wa {
+    display: flex;
+  }
+  .casa-nav__wa {
+    display: inline-grid;
+  }
+  .casa-nav__toggle,
+  .casa-nav__menu {
+    display: none;
+  }
+  .casa-nav__actions {
+    margin-left: 0;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1099px) {
+  .casa-nav__link {
+    padding: 0 9px;
+  }
+  .casa-nav__pill {
+    gap: 8px;
+  }
+}
+
+/* =====================================================================
+   Galeria em mosaico
+   ===================================================================== */
+.casa-eyebrow {
+  margin: 0 0 var(--s2);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.casa-mosaic {
+  list-style: none;
+  margin: var(--s5) 0 0;
+  padding: 0;
+  columns: 220px 4;
+  column-gap: 14px;
+}
+.casa-mosaic__item {
+  break-inside: avoid;
+  margin: 0 0 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  background: #1a1a1a;
+  isolation: isolate; /* o zoom da foto respeita os cantos arredondados */
+}
+.casa-mosaic__item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.8s ease, filter 0.8s ease;
+}
+@media (hover: hover) {
+  .casa-mosaic__item:hover img {
+    transform: scale(1.05);
+    filter: saturate(1.18);
+  }
+}
+/* Entrada ao rolar (só com IntersectionObserver; js/site.js põe a classe) */
+.casa-mosaic--anim .casa-mosaic__item {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.casa-mosaic--anim .casa-mosaic__item.is-in {
+  opacity: 1;
+  transform: none;
+}
+.casa-mosaic__more {
+  display: flex;
+  justify-content: center;
+  margin: var(--s6) 0 0;
+  text-align: center;
+}
+.casa-mosaic__ig {
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: normal;
+}
+.casa-mosaic__ig:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+@media (max-width: 599px) {
+  .casa-mosaic {
+    columns: 2;
+    column-gap: 10px;
+  }
+  .casa-mosaic__item {
+    margin-bottom: 10px;
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .casa-mosaic--anim .casa-mosaic__item {
+    opacity: 1;
+    transform: none;
+  }
+  .casa-mosaic__item img {
+    transition: none;
+  }
+  .casa-mosaic__item:hover img {
+    transform: none;
+  }
+}
+
+/* Frase principal: "NÃO É" e "É" têm acentos em maiúsculas; mais entrelinha para não encostarem na linha de cima */
+.hero__title {
+  line-height: 1.1;
+}
+.hero__line {
+  padding-top: 0.2em;
+  margin-top: -0.2em;
 }

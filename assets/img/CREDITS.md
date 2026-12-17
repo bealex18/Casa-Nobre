@@ -10,6 +10,7 @@ Agenda, clientes e preços do site e do painel são de exemplo.
 | `galeria/ambiente-bancada.webp` (685×857) | Topo do site (hero) e galeria | Foto da casa. |
 | `galeria/equipe-em-acao.webp` (1536×1024) | Faixa entre Serviços e Equipe, e galeria | Foto da casa. |
 | `galeria/michel-cadeira.webp`, `ambiente-quadro-boxe.webp`, `ambiente-quadros-f1.webp` | Galeria | Fotos da casa. |
+| `galeria/ambiente-sala-espera.webp` (900×1596), `ambiente-lavatorios.webp`, `ambiente-salao-hexagonal.webp`, `ambiente-salao-bicicleta.webp` (756×1344) | Galeria | Fotos da casa, convertidas para WebP (até 900 px de largura, sem EXIF). |
 | `marca/logo.png` (150×150) | Logo no topo, painel e rodapé | Logo da casa, usada como veio (sem redesenho). |
 | `marca/logo-32.png`, `logo-180.png`, `logo-512.png` | Ícone da aba, do celular e do painel instalado | Gerados a partir de `marca/logo.png`. |
 

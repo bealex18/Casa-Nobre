@@ -171,12 +171,18 @@ export const CASA = Object.freeze({
   },
 
   // ---------- Galeria (só fotos da casa) ----------
+  // Mosaico em colunas: cada foto na proporção original (width/height = tamanho do arquivo).
+  // Para trocar, ponha o WebP (até 900px de largura, sem EXIF) em assets/img/galeria/ e edite esta lista.
   galeria: [
-    { src: 'assets/img/galeria/michel-cadeira.webp', width: 690, height: 840, rotulo: 'Michel', alt: 'Michel sentado na cadeira de barbeiro com uma caneca na mão' },
-    { src: 'assets/img/galeria/ambiente-quadro-boxe.webp', width: 637, height: 856, rotulo: 'Ambiente', alt: 'Quadro colorido de um boxeador com luvas vermelhas na parede da barbearia' },
-    { src: 'assets/img/galeria/ambiente-quadros-f1.webp', width: 638, height: 843, rotulo: 'Quadros de Fórmula 1', alt: 'Três quadros de Fórmula 1 na parede, com piloto brasileiro e carros de corrida' },
-    { src: 'assets/img/galeria/ambiente-bancada.webp', width: 685, height: 857, rotulo: 'Bancada', alt: 'Bancada com máquinas, tesouras, pentes, escova e borrifador em forma de caveira' },
-    { src: 'assets/img/galeria/equipe-em-acao.webp', width: 1536, height: 1024, rotulo: 'Equipe em ação', alt: 'Naldo, Victor e Val atendendo clientes' },
+    { src: 'assets/img/galeria/michel-cadeira.webp', width: 690, height: 840, alt: 'Michel sentado na cadeira de barbeiro com uma caneca na mão' },
+    { src: 'assets/img/galeria/ambiente-salao-hexagonal.webp', width: 756, height: 1344, alt: 'Corredor de cadeiras de barbeiro sob o teto com luzes em hexágono e parede de tijolos à vista' },
+    { src: 'assets/img/galeria/ambiente-quadros-f1.webp', width: 638, height: 843, alt: 'Três quadros de Fórmula 1 na parede, com piloto brasileiro e carros de corrida' },
+    { src: 'assets/img/galeria/equipe-em-acao.webp', width: 1536, height: 1024, alt: 'Naldo, Victor e Val atendendo clientes' },
+    { src: 'assets/img/galeria/ambiente-sala-espera.webp', width: 900, height: 1596, alt: 'Sala de espera com sofás Chesterfield de couro preto e quadros iluminados na parede' },
+    { src: 'assets/img/galeria/ambiente-bancada.webp', width: 685, height: 857, alt: 'Bancada com máquinas, tesouras, pentes, escova e borrifador em forma de caveira' },
+    { src: 'assets/img/galeria/ambiente-salao-bicicleta.webp', width: 756, height: 1344, alt: 'Salão com cadeiras de barbeiro, bicicleta vermelha presa na coluna e bar com geladeira ao fundo' },
+    { src: 'assets/img/galeria/ambiente-quadro-boxe.webp', width: 637, height: 856, alt: 'Quadro colorido de um boxeador com luvas vermelhas na parede da barbearia' },
+    { src: 'assets/img/galeria/ambiente-lavatorios.webp', width: 756, height: 1344, alt: 'Sofás de couro preto, banquetas listradas e os lavatórios ao fundo' },
   ],
 
   // ---------- Só da demonstração ----------

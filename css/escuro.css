@@ -130,30 +130,6 @@ body {
   border-color: var(--text);
 }
 
-/* Topo */
-.topbar {
-  background: var(--bg-0);
-}
-.topbar__brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.topbar__text {
-  display: grid;
-  min-width: 0;
-}
-.topbar__logo {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--line);
-}
-.topbar__place {
-  color: var(--text-dim);
-}
-
 /* ---------- 1. Bloco inicial ---------- */
 .hero {
   position: relative;
@@ -407,17 +383,6 @@ section[aria-labelledby='gallery-title'] {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     var(--bg-0);
 }
-.gallery img {
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  /* preto e branco, como o resto do site (as fotos já vêm em P&B; o filtro garante as que forem trocadas) */
-  filter: grayscale(1);
-}
-.gallery span {
-  color: #ddd;
-  font-size: 15px;
-}
-
 /* ---------- 4. Seu barbeiro: fundo preto como o resto do site ---------- */
 .pro {
   background: var(--bg-0);
@@ -899,15 +864,9 @@ tr.is-now > td {
   color: var(--text);
 }
 
-/* Site: o cabeçalho fixo não cobre o conteúdo; o poste é um divisor fino entre o topo e o resto */
-.topbar {
-  border-bottom: 1px solid var(--line);
-}
+/* O poste é um divisor fino entre o topo e o resto */
 .pole--divider {
   height: 4px;
-}
-main section[id] {
-  scroll-margin-top: calc(var(--banner-h, 0px) + 72px);
 }
 
 /* ---------- Seu barbeiro: reage ao mouse (js/motion.js) e ao toque ----------
@@ -1643,14 +1602,6 @@ main section[id] {
   .nbadge.is-pulse {
     animation: none;
   }
-}
-
-/* ---------- Topo: marca à esquerda, "Agendar" à direita ---------- */
-.topbar__in {
-  gap: 8px;
-}
-.topbar__brand {
-  margin-right: auto;
 }
 
 /* ---------- Como chegar ---------- */

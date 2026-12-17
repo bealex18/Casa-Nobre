@@ -38,7 +38,8 @@ Tudo fica em `js/casa.config.js`. O HTML não tem o nome da casa escrito.
 - `telefone`, `whatsapp` (só dígitos com 55), `instagram` e `linkAvaliacao` (link do Google para avaliar)
 - `notaGoogle`: nota, total de avaliações e data em que foi conferida no Google. Os textos das avaliações não vão para o site.
 - `equipe`: nome, etiqueta, fotos e pausas de cada barbeiro (Naldo, Val, Michel e Victor; a casa não informou pausas)
-- `heroImagem`, `faixa` e `galeria`: só fotos da casa, em `assets/img/galeria/`
+- `heroImagem`, `faixa` e `galeria`: só fotos da casa, em `assets/img/galeria/`. A galeria é um mosaico em colunas: cada foto entra na proporção original (informe `width` e `height` do arquivo). Novas fotos: WebP, até 900 px de largura, sem EXIF.
+- Menu do topo: links fixos para as seções (`index.html`), WhatsApp e "Agendar" vêm da config; o menu do celular fica em `js/menu.js`.
 - `servicos` e `combos`: duração e preço de exemplo em centavos
 
 Fotos da equipe: 4:5, em `assets/img/equipe/`.

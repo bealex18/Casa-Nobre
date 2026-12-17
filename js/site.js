@@ -6,7 +6,6 @@ import { abrirRepositorio } from './repo.js';
 import { normalizarServicos, resumoPedido, ultimoDiaJanela } from './regras.js';
 import { aplicarIdentidade, barraDemo, fill, h, icon, prontoParaUso, seguro, siteBase, toast } from './ui.js';
 import { mountGbaFooter } from './gba.js';
-import { setupCarousel } from './carousel.js';
 import {
   MESES, SEMANA, contarCaracteres, dataCurta, dataDeDia, diaHumano, formatarTelefone, gradeMes, horaParaMin, limparObservacoes, linkWhatsapp,
   linksMapa, mesDe, minParaHora, normalizarTelefone, primeiroNome, rotuloDia, rotuloMes, somarMeses,
@@ -75,12 +74,27 @@ function renderEquipe() {
   );
 }
 
+// Galeria em mosaico (colunas CSS): cada foto na proporção original.
+// Com IntersectionObserver e sem "reduzir movimento", cada foto sobe e aparece ao entrar na tela;
+// sem isso (ou sem JavaScript), as fotos ficam visíveis desde o início.
 function renderGaleria() {
-  fill(
-    $('#gallery'),
-    CASA.galeria.map((g) => h('li', {}, h('img', { src: foto(g.src), width: String(g.width), height: String(g.height), loading: 'lazy', decoding: 'async', draggable: 'false', alt: g.alt }), g.rotulo ? h('span', { text: g.rotulo }) : null)),
+  const lista = $('#gallery');
+  const itens = CASA.galeria.map((g) => h('li', { class: 'casa-mosaic__item' }, h('img', { src: foto(g.src), width: String(g.width), height: String(g.height), loading: 'lazy', decoding: 'async', alt: g.alt })));
+  fill(lista, itens);
+  const animar = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!animar) return;
+  lista.classList.add('casa-mosaic--anim');
+  const io = new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
   );
-  setupCarousel($('#gallery-carousel'));
+  itens.forEach((li) => io.observe(li));
 }
 
 // Faixa larga entre Serviços e Equipe.
@@ -98,6 +112,7 @@ function renderRodapeEMapa() {
   fill(tel, h('span', { class: 'casa-contato__k', text: 'Telefone' }), h('span', { class: 'casa-contato__v', text: CASA.telefoneExibicao }));
   const wa = $('#footer-wa');
   wa.href = linkWhatsapp(CASA.whatsapp, `Olá, ${CASA.nome}! Quero marcar um horário.`);
+  for (const a of document.querySelectorAll('[data-whatsapp-casa]')) a.href = wa.href;
   wa.setAttribute('aria-label', `WhatsApp da casa: ${CASA.whatsappExibicao}`);
   fill(wa, icon('whatsapp', 20), `WhatsApp ${CASA.whatsappExibicao}`);
   const ig = $('#footer-ig');
