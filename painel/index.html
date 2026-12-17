@@ -61,9 +61,12 @@
     <div class="app" id="app" hidden>
       <header class="ptop">
         <div class="ptop__in">
-          <div class="ptop__brand">
-            <span class="ptop__name" data-casa="nomeCurto"></span>
-            <span class="ptop__sub ptop__who" id="who"></span>
+          <div class="ptop__id">
+            <span class="ptop__logo" data-logo="40"></span>
+            <div class="ptop__brand">
+              <span class="ptop__name" data-casa="nomeCurto"></span>
+              <span class="ptop__sub ptop__who" id="who"></span>
+            </div>
           </div>
           <div class="ptop__actions">
             <span class="ptop__clock" id="sim-clock"></span>
@@ -98,11 +101,13 @@
             <ul class="slegend" aria-label="Legenda das cores">
               <li><i class="sw-done"></i>Atendido</li>
               <li><i class="sw-sched"></i>Agendado</li>
-              <li><i class="sw-lost"></i>Cancelado ou faltou</li>
+              <li><i class="sw-lost"></i>Cancelou ou faltou</li>
               <li><i class="sw-new"></i>Novo pelo site</li>
+              <li><i class="sw-free"></i>Livre</li>
+              <li><span class="tag tag--sim">Valores de exemplo</span></li>
             </ul>
-            <div class="cols" id="cols" tabindex="0" aria-label="Agenda do dia em colunas (role para os lados no celular)"></div>
-            <p class="card__note" id="agenda-note">Toque num cartão para abrir a ficha. Toque num espaço vazio da coluna para encaixar nesse horário.</p>
+            <div class="cols" id="cols" tabindex="0" aria-label="Agenda do dia por barbeiro (role para os lados no celular)"></div>
+            <p class="card__note" id="agenda-note">Toque num cartão para abrir a ficha. Use "+ Encaixar" num horário livre.</p>
           </section>
 
           <section class="card" aria-labelledby="search-title">

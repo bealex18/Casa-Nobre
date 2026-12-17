@@ -68,9 +68,9 @@ export function siteBase() {
   return p.endsWith('/') ? p : p.slice(0, p.lastIndexOf('/') + 1);
 }
 
-// Logo: o arquivo da config, ou o monograma provisório (iniciais num círculo escuro).
+// Logo: o arquivo da config (quadrado de cantos arredondados, fundo #111), ou o monograma provisório.
 export function logo(size = 48, base = siteBase()) {
-  if (CASA.logo.arquivo) return h('img', { class: 'casa-logo', src: `${base}${CASA.logo.arquivo}`, width: String(size), height: String(size), alt: CASA.logo.alt });
+  if (CASA.logo.arquivo) return h('img', { class: 'casa-logo casa-logo--img', src: `${base}${CASA.logo.arquivo}`, width: String(size), height: String(size), alt: CASA.logo.alt, decoding: 'async' });
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100');
   svg.setAttribute('width', String(size));
@@ -109,8 +109,16 @@ export function aplicarIdentidade(base = siteBase()) {
   for (const el of document.querySelectorAll('[data-casa]')) el.textContent = valores[el.dataset.casa] ?? el.textContent;
   for (const el of document.querySelectorAll('[data-logo]')) el.replaceChildren(logo(Number(el.dataset.logo) || 48, base));
   document.title = document.title.replace('{casa}', CASA.nome);
-  const fav = document.querySelector('link[rel="icon"]');
-  if (fav) fav.href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#141414"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="${CASA.corMarca}" font-family="Impact,sans-serif" font-size="44">${CASA.logo.monograma}</text></svg>`)}`;
+  // Ícones da aba e da tela inicial do celular, a partir da config.
+  for (const el of document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')) el.remove();
+  const L = CASA.logo;
+  if (L.icone32) {
+    document.head.append(h('link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}${L.icone32}` }));
+    if (L.icone512) document.head.append(h('link', { rel: 'icon', type: 'image/png', sizes: '512x512', href: `${base}${L.icone512}` }));
+    if (L.icone180) document.head.append(h('link', { rel: 'apple-touch-icon', sizes: '180x180', href: `${base}${L.icone180}` }));
+  } else {
+    document.head.append(h('link', { rel: 'icon', href: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#141414"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" fill="${CASA.corMarca}" font-family="Impact,sans-serif" font-size="44">${L.monograma}</text></svg>`)}` }));
+  }
 }
 
 // ---------- Barra de demonstração ----------

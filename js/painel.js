@@ -5,7 +5,7 @@
 
 import { CASA, barbeiroPorId, formatarCentavos as R$ } from './casa.config.js';
 import { abrirRepositorio } from './repo.js';
-import { diaAberto, diaDe, gradeHorarios, horaDe, intervaloDe, normalizarServicos, precoParaCentavos, resumoPedido, rotuloDe, valorDe } from './regras.js';
+import { ativo, diaAberto, diaDe, gradeHorarios, horaDe, intervaloDe, pausaNoIntervalo, normalizarServicos, precoParaCentavos, resumoPedido, rotuloDe, valorDe } from './regras.js';
 import { aplicarIdentidade, barraDemo, fill, h, icon, prontoParaUso, seguro, sessao, siteBase, toast } from './ui.js';
 import { mountGbaFooter } from './gba.js';
 import { dataCurta, diaHumano, formatarTelefone, horaParaMin, linkWhatsapp, minParaHora, normalizarTelefone, primeiroNome, rotuloDia, somarDias } from './util.js';
@@ -210,119 +210,169 @@ async function renderFiltros() {
   }
 }
 
-// ---------- Agenda em colunas ----------
-const PPM = 2; // pixels por minuto (igual a --ppm no CSS)
+// ---------- Agenda (padrão da demo Rafa: linhas de 30 min, uma coluna por barbeiro) ----------
+const PASSO = CASA.intervaloGradeMin;
 const ABRE = horaParaMin(CASA.horario.abre);
 const FECHA = horaParaMin(CASA.horario.fecha);
-const y = (min) => (min - ABRE) * PPM;
+const MIN_SERVICO = Math.min(...CASA.servicos.map((s) => s.duracaoMin));
+const fechado = (a) => a.status === 'faltou' || a.status === 'cancelado';
 
-// Cartões que se sobrepõem (encaixe, ou cancelado no mesmo horário de um novo) dividem a largura.
-function emFaixas(lista) {
-  const ord = [...lista].sort((a, b) => intervaloDe(a)[0] - intervaloDe(b)[0] || b.duracaoMin - a.duracaoMin);
+// Atendimentos ativos que se encostam formam um grupo (encaixe sobreposto fica empilhado na mesma célula).
+function gruposAtivos(lista) {
+  const ord = lista.filter(ativo).sort((a, b) => intervaloDe(a)[0] - intervaloDe(b)[0]);
   const out = [];
-  let grupo = [];
-  let fimGrupo = -1;
-  const fechar = () => {
-    const faixas = [];
-    for (const a of grupo) {
-      const [ini] = intervaloDe(a);
-      let i = faixas.findIndex((fim) => fim <= ini);
-      if (i < 0) i = faixas.push(0) - 1;
-      faixas[i] = Math.max(intervaloDe(a)[1], ini + 22); // altura mínima do cartão (44px)
-      out.push({ a, faixa: i });
-    }
-    for (const x of out.slice(-grupo.length)) x.total = faixas.length;
-    grupo = [];
-  };
   for (const a of ord) {
     const [ini, fim] = intervaloDe(a);
-    if (grupo.length && ini >= fimGrupo) fechar();
-    grupo.push(a);
-    fimGrupo = Math.max(fimGrupo, fim, ini + 22);
+    const g = out[out.length - 1];
+    if (g && ini < g.fim) {
+      g.itens.push(a);
+      g.fim = Math.max(g.fim, fim);
+    } else out.push({ ini, fim, itens: [a] });
   }
-  if (grupo.length) fechar();
   return out;
+}
+
+function etiquetasDe(a, sobrepostos) {
+  const t = [];
+  if (a.status === 'novo_site') t.push(h('span', { class: 'tag cn-tag cn-tag--new', text: 'Novo pelo site' }));
+  if (a.status === 'atendido') t.push(h('span', { class: 'tag cn-tag cn-tag--done', text: 'Atendido' }));
+  if (sobrepostos) t.push(h('span', { class: 'tag cn-tag', text: 'Sobreposto' }));
+  if (a.observacoes) t.push(h('span', { class: 'tag cn-tag', title: 'Tem observação', text: 'Obs.' }));
+  return t;
+}
+
+function cartao(a, b, sobrepostos) {
+  const [, fim] = intervaloDe(a);
+  return h(
+    'button',
+    {
+      class: `appt cn-appt cn-appt--${a.status}`,
+      type: 'button',
+      'data-appt': a.id,
+      'aria-label': `${horaDe(a)} às ${minParaHora(fim)}, ${a.clienteNome}, ${rotuloDe(a)}, ${R$(valorDe(a))} (valor de exemplo), ${b.nome}. ${STATUS_TXT[a.status]}${a.observacoes ? ', com observação' : ''}. Abrir ficha.`,
+      onclick: () => abrirFicha(a.id),
+    },
+    h('span', { class: 'appt__name', text: a.clienteNome }),
+    h('span', { class: 'appt__meta', text: `${horaDe(a)}–${minParaHora(fim)} · ${rotuloDe(a)} · ${R$(valorDe(a))}` }),
+    (() => {
+      const t = etiquetasDe(a, sobrepostos);
+      return t.length ? h('span', { class: 'appt__tags' }, t) : null;
+    })(),
+  );
+}
+
+// Cancelou ou faltou: nome riscado em vermelho, etiqueta fora do risco; o horário segue livre.
+function linhaFechada(a) {
+  return h(
+    'button',
+    { class: 'closed-line cn-closed', type: 'button', 'data-appt': a.id, 'aria-label': `${horaDe(a)}, ${a.clienteNome}, ${rotuloDe(a)}. ${STATUS_TXT[a.status]}. Abrir ficha.`, onclick: () => abrirFicha(a.id) },
+    h('span', { class: 'cn-closed__t', text: horaDe(a) }),
+    h('span', { class: 'is-struck', text: a.clienteNome }),
+    h('span', { class: 'tag cn-tag cn-tag--lost', text: STATUS_TXT[a.status] }),
+  );
 }
 
 async function renderAgenda() {
   await renderFiltros();
   const hoje = ui.relogio.dia;
   const agora = ui.relogio.minutos;
+  const ehHoje = ui.dia === hoje;
+  const diaPassado = ui.dia < hoje;
   const barbeiros = eDono() ? (ui.filtro === 'todos' ? CASA.equipe : CASA.equipe.filter((b) => b.id === ui.filtro)) : [barbeiroPorId(ui.perfil)];
   const doDia = await repo.listarAgendamentos({ dia: ui.dia, barbeiroId: meuId() });
-  const altura = y(FECHA);
-  const passado = ui.dia < hoje ? altura : ui.dia === hoje ? Math.max(0, Math.min(altura, y(agora))) : 0;
-  const mostraAgora = ui.dia === hoje && agora >= ABRE && agora <= FECHA;
+  const ultimaLinha = FECHA - PASSO;
 
-  // Coluna das horas (fixa à esquerda)
-  const ticks = [];
-  for (let m = ABRE; m <= FECHA; m += 60) ticks.push(h('span', { class: 'cols__tick', style: { top: `${60 + y(m)}px` }, text: minParaHora(m) }));
-  const tempos = h('div', { class: 'cols__times', style: { height: `${60 + altura}px` } }, h('div', { class: 'cols__corner' }), ticks);
+  const porB = Object.fromEntries(
+    barbeiros.map((b) => {
+      const meus = doDia.filter((a) => a.barbeiroId === b.id);
+      return [b.id, { meus, grupos: gruposAtivos(meus), fechados: meus.filter(fechado), cobre: 0 }];
+    }),
+  );
 
-  const colunas = barbeiros.map((b) => {
-    const meus = doDia.filter((a) => a.barbeiroId === b.id);
-    const naAgenda = meus.filter((a) => a.status === 'agendado' || a.status === 'novo_site').length;
-    const linhas = [];
-    for (const m of gradeHorarios()) linhas.push(h('div', { class: `col__line${m % 60 === 0 ? ' col__line--h' : ''}`, style: { top: `${y(m)}px` } }));
-    const pausas = (b.pausas || []).map((p) => h('div', { class: 'col__pause', style: { top: `${y(horaParaMin(p.inicio))}px`, height: `${(horaParaMin(p.fim) - horaParaMin(p.inicio)) * PPM}px` }, text: `${p.rotulo} ${p.inicio}–${p.fim}` }));
-    const cartoes = emFaixas(meus).map(({ a, faixa, total }) => {
-      const [ini, fim] = intervaloDe(a);
-      const w = 100 / total;
-      const novo = a.status === 'novo_site';
-      return h(
-        'button',
-        {
-          class: `ev ev--${a.status}`,
-          type: 'button',
-          'data-appt': a.id,
-          style: { top: `${y(ini)}px`, height: `${Math.max(44, (fim - ini) * PPM - 2)}px`, left: `calc(${faixa * w}% + 3px)`, width: `calc(${w}% - 6px)` },
-          'aria-label': `${horaDe(a)} às ${minParaHora(fim)}, ${a.clienteNome}, ${rotuloDe(a)}, ${b.nome}. ${STATUS_TXT[a.status]}. Abrir ficha.`,
-          onclick: (e) => {
-            e.stopPropagation();
-            abrirFicha(a.id);
-          },
-        },
-        h('span', { class: 'ev__top' }, h('span', { class: 'ev__t', text: `${horaDe(a)}–${minParaHora(fim)}` }), a.status !== 'agendado' ? h('span', { class: 'ev__badge', text: novo ? 'Novo' : STATUS_TXT[a.status] }) : null),
-        h('span', { class: 'ev__n', text: a.clienteNome }),
-        fim - ini >= 30 ? h('span', { class: 'ev__s', text: `${rotuloDe(a)} · ${R$(valorDe(a))}` }) : null,
+  const thead = h(
+    'thead',
+    {},
+    h(
+      'tr',
+      {},
+      h('th', { scope: 'col', class: 'sched__corner', text: 'Horário' }),
+      barbeiros.map((b) => {
+        const n = porB[b.id].meus.filter((a) => a.status === 'agendado' || a.status === 'novo_site').length;
+        return h(
+          'th',
+          { scope: 'col', class: 'sched__barber' },
+          h('span', { class: 'sched__who' }, h('img', { class: 'sched__avatar', src: foto(b.avatar), width: '40', height: '40', alt: '' }), h('span', { class: 'sched__bname' }, h('strong', { text: b.nome }), h('small', { text: `${n} na agenda` }))),
+        );
+      }),
+    ),
+  );
+
+  const linhas = [];
+  for (let m = ABRE; m <= ultimaLinha; m += PASSO) {
+    const agoraAqui = ehHoje && agora >= m && agora < m + PASSO;
+    const passou = diaPassado || (ehHoje && m + PASSO <= agora);
+    const tr = h('tr', { class: [agoraAqui && 'is-now', passou && 'is-past'].filter(Boolean).join(' ') || null });
+    tr.append(
+      h(
+        'th',
+        { scope: 'row', class: 'sched__time' },
+        h('span', { text: minParaHora(m) }),
+        agoraAqui ? h('span', { class: 'sched__now' }, h('span', { text: `Agora ${ui.relogio.hora}` }), h('span', { text: '(simulado)' })) : null,
+      ),
+    );
+    for (const b of barbeiros) {
+      const x = porB[b.id];
+      if (x.cobre > 0) {
+        x.cobre--;
+        continue;
+      }
+      const g = x.grupos.find((gr) => gr.ini >= m && gr.ini < m + PASSO);
+      if (g) {
+        const span = Math.max(1, Math.min(Math.ceil((g.fim - m) / PASSO), (ultimaLinha - m) / PASSO + 1));
+        x.cobre = span - 1;
+        const fim = m + span * PASSO;
+        const fechadosAqui = x.fechados.filter((a) => intervaloDe(a)[0] >= m && intervaloDe(a)[0] < fim).map(linhaFechada);
+        const cards = g.itens.map((a) => cartao(a, b, g.itens.length > 1));
+        tr.append(h('td', { rowspan: String(span), class: 'sched__cell sched__cell--busy' }, h('div', { class: 'cn-in' }, fechadosAqui, cards.length > 1 ? h('div', { class: 'cn-stack', role: 'group', 'aria-label': `${cards.length} atendimentos sobrepostos` }, cards) : cards[0])));
+        continue;
+      }
+      const fechadosAqui = x.fechados.filter((a) => intervaloDe(a)[0] >= m && intervaloDe(a)[0] < m + PASSO).map(linhaFechada);
+      const p = pausaNoIntervalo(b, m, m + MIN_SERVICO);
+      if (p) {
+        tr.append(h('td', { class: 'sched__cell sched__cell--break' }, fechadosAqui, h('span', { text: `${p.rotulo} · ${p.inicio}–${p.fim}` })));
+        continue;
+      }
+      tr.append(
+        h(
+          'td',
+          { class: 'sched__cell sched__cell--free' },
+          fechadosAqui,
+          passou
+            ? h('span', { class: 'sched__muted', text: 'Livre' })
+            : h('button', { class: 'fit-btn', type: 'button', 'aria-label': `Encaixar com ${b.nome} às ${minParaHora(m)}`, onclick: () => abrirEncaixe({ barbeiroId: b.id, hora: minParaHora(m) }) }, '+ Encaixar'),
+        ),
       );
-    });
-    const corpo = h(
-      'div',
-      {
-        class: 'col__body',
-        style: { height: `${altura}px` },
-        title: `Toque num espaço vazio para encaixar com ${b.nome}`,
-        onclick: (e) => {
-          if (e.target.closest('.ev, .col__pause')) return;
-          const r = e.currentTarget.getBoundingClientRect();
-          const min = ABRE + Math.floor((e.clientY - r.top) / PPM / CASA.intervaloGradeMin) * CASA.intervaloGradeMin;
-          abrirEncaixe({ barbeiroId: b.id, hora: minParaHora(Math.min(Math.max(min, ABRE), FECHA - CASA.intervaloGradeMin)) });
-        },
-      },
-      linhas,
-      pausas,
-      passado ? h('div', { class: 'col__past', style: { height: `${passado}px` } }) : null,
-      cartoes,
-    );
-    return h(
-      'div',
-      { class: 'col', role: 'group', 'aria-label': `Agenda de ${b.nome}` },
-      h('div', { class: 'col__head' }, h('img', { src: foto(b.avatar), width: '40', height: '40', alt: '' }), h('div', {}, h('strong', { text: b.nome }), h('small', { text: `${naAgenda} na agenda` }))),
-      corpo,
-      mostraAgora ? h('div', { class: 'now-line', style: { top: `${60 + y(agora)}px` }, 'aria-hidden': 'true' }) : null,
-    );
-  });
+    }
+    linhas.push(tr);
+  }
+
+  const tabela = h(
+    'table',
+    { class: `sched cn-sched${barbeiros.length === 1 ? ' sched--single' : ''}`, style: { minWidth: barbeiros.length === 1 ? '0' : `${76 + barbeiros.length * 210}px` } },
+    h('caption', { class: 'visually-hidden', text: `Agenda de ${diaHumano(ui.dia, hoje)}, por barbeiro` }),
+    h('colgroup', {}, h('col', { class: 'cn-col-time' }), barbeiros.map(() => h('col', {}))),
+    thead,
+    h('tbody', {}, linhas),
+  );
 
   const box = $('#cols');
   const scrollY = box.scrollTop;
   const scrollX = box.scrollLeft;
-  box.classList.toggle('cols--single', barbeiros.length === 1);
-  fill(box, tempos, colunas);
-  if (mostraAgora) tempos.append(h('div', { class: 'now-line', style: { top: `${60 + y(agora)}px` } }, h('span', { text: `Agora ${ui.relogio.hora} (simulado)` })));
+  fill(box, tabela);
   if (ui.rolouPara !== ui.dia) {
     ui.rolouPara = ui.dia;
-    box.scrollTop = ui.dia === hoje ? Math.max(0, y(agora) - 120) : 0;
+    const linhaAgora = box.querySelector('tr.is-now');
+    box.scrollTop = linhaAgora ? Math.max(0, linhaAgora.offsetTop - thead.offsetHeight - 60) : 0;
   } else {
     box.scrollTop = scrollY;
     box.scrollLeft = scrollX;

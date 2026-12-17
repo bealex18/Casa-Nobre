@@ -30,7 +30,7 @@ npm test
 Tudo fica em `js/casa.config.js`. O HTML não tem o nome da casa escrito.
 
 - `nome`, `nomeCurto`, `endereco`, `bairro`, `cidade`, `lat`, `lng`
-- `logo`: `monograma` (texto do círculo) ou `arquivo` (caminho da imagem, ex. `assets/img/logo.webp`)
+- `logo`: `arquivo` (logo quadrada, ex. `assets/img/marca/logo-cn.webp`), `icone32`, `icone180`, `icone512` (aba e celular). Sem arquivo, vale o `monograma`. O `painel/manifest.webmanifest` aponta para os mesmos PNGs: troque lá também.
 - `corMarca` e `corMarcaTexto`: cor dos botões principais. Não use amarelo: `#FFD400` é o status "novo pelo site".
 - `horario`: dias abertos, abertura e fechamento
 - `whatsapp` (só dígitos com 55) e `linkAvaliacao` (link do Google)

@@ -10,9 +10,9 @@ Casa Nobre Barbearia, endereço, clientes, avaliações e valores são fictício
 | `galeria/corte-cacheado-topo.webp` | Galeria | Arshid Yousaf, Pexels, https://www.pexels.com/photo/29196814/ ([Licença Pexels](https://www.pexels.com/license/)) |
 | `galeria/corte-crespo-capa.webp` | Galeria | Gustavo Fring, Pexels, https://www.pexels.com/photo/7447127/ ([Licença Pexels](https://www.pexels.com/license/)) |
 | `hero-cadeira.webp`, `servicos-banner.webp` | Topo e fundo de Serviços | Recortes da imagem de referência enviada pelo dono do projeto (demo Rafa). Aqui o amarelo da toalha virou areia, porque amarelo é a cor de status "novo pelo site". |
-| `favicon.svg` | Ícone da aba | Feito para esta demo (monograma CN). |
+| `marca/logo-cn.webp` (512), `marca/logo-cn-32.png`, `logo-cn-180.png`, `logo-cn-512.png` | Logo no topo, painel, rodapé, ícone da aba e do celular | Logo enviada pelo dono do projeto (monograma CN). Recortada para centralizar o símbolo e com fundo #111111. |
 
-A logo da casa é um monograma gerado em código (`js/ui.js`). Para usar um arquivo, coloque a imagem em `assets/img/` e preencha `logo.arquivo` em `js/casa.config.js`.
+A logo e os ícones vêm de `logo` em `js/casa.config.js`. Com `logo.arquivo` vazio, o site desenha um monograma provisório.
 
 ## Fontes
 

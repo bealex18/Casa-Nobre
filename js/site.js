@@ -46,16 +46,30 @@ function renderServicos() {
   );
 }
 
+// Card inteiro clicável; a faixa com o próximo horário e o botão aparece no hover (desktop),
+// no foco do teclado, e fica sempre visível no celular (CSS).
 function renderEquipe() {
   fill(
     $('#team-list'),
     CASA.equipe.map((b) =>
       h(
         'li',
-        { class: 'team__card' },
+        {
+          class: 'team__card',
+          'data-barbeiro': b.id,
+          onclick: (e) => {
+            if (e.target.closest('button')) return;
+            abrirAgendamento({ barbeiroId: b.id });
+          },
+        },
         h('div', { class: 'team__photo' }, h('img', { src: foto(b.foto), width: '720', height: '900', loading: 'lazy', decoding: 'async', alt: b.fotoAlt })),
         h('div', { class: 'team__info' }, h('h3', { class: 'team__name display', text: b.nome }), h('p', { class: 'team__tag', text: b.tag })),
-        h('button', { class: 'btn btn--primary btn--block team__btn', type: 'button', onclick: () => abrirAgendamento({ barbeiroId: b.id }) }, `Agendar com ${b.nome}`),
+        h(
+          'div',
+          { class: 'team__reveal' },
+          h('p', { class: 'team__next', 'data-proximo': b.id }, 'Próximo horário livre: ', h('strong', { text: '…' })),
+          h('button', { class: 'btn btn--primary btn--block team__btn', type: 'button', onclick: () => abrirAgendamento({ barbeiroId: b.id }) }, `Agendar com ${b.nome}`),
+        ),
       ),
     ),
   );
@@ -104,6 +118,8 @@ async function renderProximos() {
         break;
       }
     }
+    const prox = document.querySelector(`[data-proximo="${b.id}"] strong`);
+    if (prox) prox.textContent = achou ? `${rotuloDia(achou.dia, hoje).toLowerCase()} ${achou.hora}` : 'agenda cheia';
     if (!achou) continue;
     chips.push(
       h(

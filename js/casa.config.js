@@ -13,13 +13,17 @@ export const CASA = Object.freeze({
   bairro: 'Barra da Tijuca',
   cidade: 'Rio de Janeiro',
 
-  // Logo: com `arquivo` vazio, o site desenha o monograma provisório (iniciais num círculo escuro).
-  // Para usar a logo real, ponha o arquivo em assets/img/ e preencha `arquivo` (ex.: 'assets/img/logo.png').
+  // Logo: arquivo da logo (quadrado, fundo escuro) e os ícones da aba e do celular.
+  // Com `arquivo` vazio, o site desenha o monograma provisório (iniciais num círculo escuro).
   logo: {
-    arquivo: '',
+    arquivo: 'assets/img/marca/logo-cn.webp',
+    icone32: 'assets/img/marca/logo-cn-32.png',
+    icone180: 'assets/img/marca/logo-cn-180.png',
+    icone512: 'assets/img/marca/logo-cn-512.png',
     monograma: 'CN',
     alt: 'Logo da Casa Nobre Barbearia',
   },
+
 
   // Cor de marca (botões principais). Texto escuro em cima (contraste 11:1).
   // NÃO use amarelo: #FFD400 é a cor fixa de "novo pelo site" no painel.
